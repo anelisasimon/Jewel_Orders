@@ -31,7 +31,7 @@ export default function ComenziPage() {
         const data = await fetchComenzi();
         if (!ignore) setTaskuri(data);
       } catch (err) {
-        if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Rulează npm run api?`);
+        if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Pornește serverul (npm run dev în backend)?`);
       } finally {
         if (!ignore) setLoading(false);
       }

@@ -52,9 +52,6 @@ which is what stage 6 and stage 10 fix.
 The list is served by json-server from `db.json`. The app fetches it on load
 and shows a loading state and an error state.
 
-    npm run api   # terminal 1, http://localhost:3001
-    npm run dev   # terminal 2, http://localhost:5173
-
 ## Stage 7: form and validation
 Orders can be added from the page. The form is controlled and validated,
 and every change (add, toggle, delete) goes to the API before it shows up
@@ -68,6 +65,15 @@ Extra: new orders can be picked from a product catalog (with images) or
 described as a custom piece, and the customer chooses store pickup or
 delivery to an address.
 
+## Stage 9: own backend
+json-server is gone. The API is an Express server in `backend/`, with REST
+routes, server side validation and CORS. Data is still kept in memory and
+resets on restart.
+
+## How to run
+    cd backend && npm install && npm run dev    # terminal 1, port 3001
+    cd frontend && npm install && npm run dev   # terminal 2, port 5173
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -77,7 +83,8 @@ delivery to an address.
 - [x] Stage 6: loading data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Verification checklist
 
@@ -174,3 +181,15 @@ delivery to an address.
 | S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /<resource>/:id | [Layout.jsx#L46](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/Layout.jsx#L46), [JewelCard.jsx#L37](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/JewelCard.jsx#L37), [ComandaDetaliuPage.jsx#L64-L74](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L64-L74), [NotFoundPage.jsx#L6](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/NotFoundPage.jsx#L6), [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/tw.json) | querySelector in the console |
 | S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-08.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | link to the commit | commit history |
+
+## Verification table, Stage 9
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/package.json), [server.js](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/server.js) | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [routes/comenzi.js#L32-L72](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L32-L72) | npm run smoke |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L38-L183](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/validation.js#L38-L183) | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/package.json), [api.js#L11-L15](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/api.js#L11-L15) | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js#L8-L9](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/app.js#L8-L9) (cors) | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-09.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | link to the commit | commit history |

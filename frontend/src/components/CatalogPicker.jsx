@@ -3,7 +3,7 @@ import { lei } from "../utils.js";
 import ProductImage from "./ProductImage.jsx";
 import styles from "./CatalogPicker.module.css";
 
-// Alegerea produsului: din catalog (cu poză) sau piesă personalizată.
+// Alegerea produsului: din catalog sau piesă personalizată.
 export default function CatalogPicker({ selectat, onSelect, tid }) {
   return (
     <div className={styles.picker}>
