@@ -1,4 +1,4 @@
--- Schema JewelOrders, Etapa 10
+-- Schema JewelOrders, Etapa 11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml).
 -- Tabela entității este "comenzi"; users și categorii rămân ca în ghid.
@@ -61,18 +61,21 @@ CREATE TABLE comenzi (
 INSERT INTO categorii (nume) VALUES
   ('Inele & Verighete'), ('Coliere & Pandantive'), ('Brățări'), ('Cercei');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@jewelorders.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@jewelorders.local',
+   '$2b$10$ExsZqvtJ2S8zsl72atuZK.zkhlmGWgFdwUcL2ygLadBRo5D8p8Zkm'),
+  (2, 'Bogdan Demo', 'bogdan@jewelorders.local',
+   '$2b$10$ExsZqvtJ2S8zsl72atuZK.zkhlmGWgFdwUcL2ygLadBRo5D8p8Zkm');
 
--- Cele șase comenzi de probă folosite și în etapele anterioare
+-- Comenzi diferite pentru fiecare utilizator, ca separarea datelor să se poată demonstra
 INSERT INTO comenzi
   (user_id, categorie_id, titlu, tip, prioritate, client, etapa, gata, termen, pret, produs_id, descriere, livrare, adresa)
 VALUES
   (1, 1, 'Inel Solitar cu Diamant', 'inel', 'aur-galben', 'Maria Popescu', 2, FALSE, '2026-12-12', 4500, 'inel-solitar', '', 'ridicare', ''),
   (1, 3, 'Brățară Tennis', 'bratara', 'aur-alb', 'Andrei Ionescu', 4, TRUE, '2026-11-02', 3200, 'bratara-tennis', '', 'livrare', 'Str. Florilor nr. 8, București'),
   (1, 2, 'Colier cu Pandantiv Inimă', 'colier', 'argint', 'Elena Dumitru', 0, FALSE, '2026-12-20', 680, 'colier-inima', '', 'ridicare', ''),
-  (1, 4, 'Cercei cu Smarald', 'cercei', 'aur-galben', 'Ioana Marinescu', 3, FALSE, '2026-11-26', 2900, 'cercei-smarald', '', 'ridicare', ''),
-  (1, 1, 'Verighete personalizate', 'inel', 'platina', 'Radu și Ana Stan', 1, FALSE, '2026-11-10', 5600, NULL, 'Pereche de verighete, gravură interioară cu data nunții.', 'livrare', 'Bd. Unirii nr. 21, București'),
   (1, 2, 'Colier cu Perlă', 'colier', 'aur-galben', 'Carmen Vasile', 4, TRUE, '2026-10-30', 1850, 'colier-perla', '', 'ridicare', ''),
-  (1, NULL, 'Comandă fără categorie', 'cercei', 'argint', 'Client Test', 0, FALSE, NULL, 420, NULL, '', 'ridicare', '');
+  (2, 4, 'Cercei cu Smarald', 'cercei', 'aur-galben', 'Ioana Marinescu', 3, FALSE, '2026-11-26', 2900, 'cercei-smarald', '', 'ridicare', ''),
+  (2, 1, 'Verighete personalizate', 'inel', 'platina', 'Radu și Ana Stan', 1, FALSE, '2026-11-10', 5600, NULL, 'Pereche de verighete, gravură interioară cu data nunții.', 'livrare', 'Bd. Unirii nr. 21, București'),
+  (2, NULL, 'Comandă fără categorie', 'cercei', 'argint', 'Client Test', 0, FALSE, NULL, 420, NULL, '', 'ridicare', '');

@@ -126,3 +126,29 @@
   .title { letter-spacing: 4px; }
   .themeToggle { top: 12px; right: 12px; }
 }
+
+/* Etapa 11: numele utilizatorului și butonul de ieșire */
+.user {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.logout {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  padding: 8px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.logout:hover { color: var(--late); border-color: var(--error-border); }
+.logout:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }

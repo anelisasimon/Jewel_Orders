@@ -89,6 +89,12 @@ reuses the order form.
     cp .env.example .env
     docker compose up -d
 
+## Stage 11: authentication with JWT
+Register and login with hashed passwords (bcrypt) and JWT. Every order belongs to a
+user, and the user id always comes from the token, never from the request body.
+Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password parola123.
+`backend/.env` needs a long random `JWT_SECRET` (see `backend/.env.example`).
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -100,7 +106,8 @@ reuses the order form.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Verification checklist
 
@@ -223,3 +230,17 @@ reuses the order form.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/README.md), [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/anelisasimon/Jewel_Orders/commit/bcfb7149312f6276f232d965a6d2d1f0e89fbafc) | commit history |
+
+## Verification table, Stage 11
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L27-L53](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/auth.js#L27-L53) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L56-L73](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/auth.js#L56-L73) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L21-L24](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/app.js#L21-L24), [middleware/auth.js#L4-L20](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/middleware/auth.js#L4-L20) | curl without header |
+| S11-R4 | two users see different lists | [routes/comenzi.js#L66-L73](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L66-L73) (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/comenzi.js#L51-L64](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L51-L64) (loadComanda) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [routes/comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | link to the commit | commit history |

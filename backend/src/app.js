@@ -2,12 +2,14 @@ import express from "express";
 import cors from "cors";
 import comenziRouter from "./routes/comenzi.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
 // CORS: browserul blochează cererile de pe :5173 către :3001
 // dacă serverul nu spune explicit că le permite
-app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
+app.use(cors({ origin: process.env.CORS_ORIGIN || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/ }));
 
 // Transformă corpul JSON al cererii în req.body
 app.use(express.json());
@@ -16,8 +18,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// Resursa temei proprii: comenzi
-app.use("/comenzi", comenziRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /comenzi cere un token valid
+app.use("/comenzi", requireAuth, comenziRouter);
 app.use("/categorii", categoriiRouter);
 
 // Rută necunoscută
