@@ -41,6 +41,7 @@ Reset the data to the sample data: `docker compose down -v`, then `docker compos
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Defining project theme data model, generating HTML/CSS template, JavaScript data logic, and documentation |
+| Claude | Adapting the project from stage 5 onward (React state, API, routing, backend, MariaDB, authentication), debugging and documentation |
 
 Details per stage: see the ai-log/ folder.
 
@@ -182,7 +183,7 @@ reuses the order form.
 | S7-R5 | button disabled while sending, form cleared only on success | [OrderForm.jsx#L48-L64](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/OrderForm.jsx#L48-L64), [OrderForm.jsx#L147](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/OrderForm.jsx#L147) | --delay 3000; stop API and submit |
 | S7-R6 | tw.json and the data-testid attributes from table 7.3 | [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/tw.json), [JewelCard.jsx#L17-L55](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/JewelCard.jsx#L17-L55), [JewelList.jsx#L7](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/JewelList.jsx#L7) | querySelectorAll in the console |
 | S7-R7 | README Stage 7 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/README.md), [ai-log/etapa-07.md](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/ai-log/etapa-07.md) | read |
-| S7-R8 | commit "Stage 7" pushed | link to the commit | commit history |
+| S7-R8 | commit "Stage 7" pushed | [Commit Stage 7](https://github.com/anelisasimon/Jewel_Orders/commit/474e90d95f3bb2181f10393953ee434bba60f65a) | commit history |
 
 ## Verification table, Stage 8
 
@@ -195,7 +196,7 @@ reuses the order form.
 | S8-R5 | each component has its .module.css; index.css only shared styles | [src/components](https://github.com/anelisasimon/Jewel_Orders/tree/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components), [src/pages](https://github.com/anelisasimon/Jewel_Orders/tree/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages), [index.css](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/index.css) | read |
 | S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /<resource>/:id | [Layout.jsx#L46](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components/Layout.jsx#L46), [JewelCard.jsx#L37](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components/JewelCard.jsx#L37), [ComandaDetaliuPage.jsx#L64-L74](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/ComandaDetaliuPage.jsx#L64-L74), [NotFoundPage.jsx#L6](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/NotFoundPage.jsx#L6), [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/tw.json) | querySelector in the console |
 | S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/README.md), [ai-log/etapa-08.md](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/ai-log/etapa-08.md) | read |
-| S8-R8 | commit "Stage 8" pushed | link to the commit | commit history |
+| S8-R8 | commit "Stage 8" pushed | [Commit Stage 8](https://github.com/anelisasimon/Jewel_Orders/commit/bf800c190317ed181bf6ef6e45cb2d7de049cb14) | commit history |
 
 ## Verification table, Stage 9
 
@@ -207,7 +208,7 @@ reuses the order form.
 | S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/frontend/package.json), [api.js#L11-L15](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/frontend/src/api.js#L11-L15) | stop everything but backend |
 | S9-R5 | no CORS errors in the browser console | [app.js#L8-L9](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/backend/src/app.js#L8-L9) (cors) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/README.md), [ai-log/etapa-09.md](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/ai-log/etapa-09.md) | read |
-| S9-R7 | commit "Stage 9" pushed | link to the commit | commit history |
+| S9-R7 | commit "Stage 9" pushed | [Commit Stage 9](https://github.com/anelisasimon/Jewel_Orders/commit/6c0a7a1dada8da057fe42f47806ef3f1b3e03434) | commit history |
 
 ## Verification table, Stage 10
 
@@ -221,5 +222,4 @@ reuses the order form.
 | S10-R6 | .env not on GitHub, app user not root | [.gitignore#L5-L6](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/.gitignore#L5-L6), [backend/.env.example](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/backend/.env.example) | repo file list |
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/README.md), [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/ai-log/etapa-10.md) | read |
-| S10-R9 | commit "Stage 10" pushed | link to the commit | commit history |
-
+| S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/anelisasimon/Jewel_Orders/commit/bcfb7149312f6276f232d965a6d2d1f0e89fbafc) | commit history |
