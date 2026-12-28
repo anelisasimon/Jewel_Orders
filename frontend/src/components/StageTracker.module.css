@@ -1,18 +1,24 @@
-@keyframes pulse-bar { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes puls-perla { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 165, 90, 0.5), var(--perla-umbra); } 50% { box-shadow: 0 0 0 6px rgba(201, 165, 90, 0), var(--perla-umbra); } }
 
 .stages {
+  --perla-umbra: inset -2px -3px 5px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.14);
   display: flex;
-  gap: 5px;
+  align-items: center;
   margin-top: 16px;
-  max-width: 280px;
+  max-width: 220px;
 }
 .stage {
-  flex: 1;
-  height: 5px;
-  border-radius: 99px;
-  background: var(--border-subtle);
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #ece6ea 55%, #d2c8cf);
+  box-shadow: var(--perla-umbra);
 }
-.done { background: var(--gold-grad); }
-.current { background: var(--gold-grad); animation: pulse-bar 2s ease-in-out infinite; }
-/* comandă livrată: bara devine verde */
-.delivered .done { background: #5b9a6f; }
+.fir { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--border-subtle) 0 4px, transparent 4px 8px); }
+.firFacut { background: var(--gold-grad); }
+.done { background: radial-gradient(circle at 32% 28%, #fff6dc, #dcbb73 55%, #a8853f); }
+.current { background: radial-gradient(circle at 32% 28%, #fff6dc, #dcbb73 55%, #a8853f); animation: puls-perla 2.2s ease-in-out infinite; }
+/* comandă livrată: perlele devin verzi */
+.delivered .done { background: radial-gradient(circle at 32% 28%, #e6f5ec, #7fb894 55%, #4a8a63); }
+.delivered .firFacut { background: #5b9a6f; }

@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
     setUser(user);
   }
 
-  return <AuthContext.Provider value={{ user, verificare, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, esteAdmin: user?.rol === "admin", verificare, login, register, logout }}>{children}</AuthContext.Provider>;
 }
 
 // Hook-ul stă lângă context; regula de lint de mai jos privește doar Fast Refresh

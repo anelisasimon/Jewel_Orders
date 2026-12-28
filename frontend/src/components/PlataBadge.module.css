@@ -1,0 +1,12 @@
+.badge {
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.ok { color: var(--gold-accent); border-color: var(--gold-soft); }
+.due { color: var(--late); border-color: var(--late); }

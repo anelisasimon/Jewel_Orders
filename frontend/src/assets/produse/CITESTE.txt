@@ -1,0 +1,5 @@
+Pune aici pozele reale ale produselor din catalog.
+Numele fisierului = id-ul produsului din src/catalog.js, de exemplu:
+  inel-solitar.jpg, inel-safir.jpg, bratara-tennis.jpg, bratara-argint.jpg,
+  colier-inima.jpg, colier-perla.jpg, cercei-smarald.jpg, cercei-platina.jpg
+Formate acceptate: .jpg, .jpeg, .png, .webp. Fara poza, se afiseaza ilustratia desenata.

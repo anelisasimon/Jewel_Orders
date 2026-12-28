@@ -28,3 +28,42 @@ export const CATEGORIE_PE_TIP = {
   bratara: "Brățări",
   cercei: "Cercei",
 };
+
+// Plata: numerar (cu limită) sau card online simulat. Limita trebuie să fie aceeași cu cea din backend/src/validation.js.
+export const LIMITA_CASH = 10000;
+export const PLATI = [
+  { value: "cash", label: "Numerar" },
+  { value: "card", label: "Card online" },
+];
+export const ETICHETE_PLATA = Object.fromEntries(PLATI.map((p) => [p.value, p.label]));
+
+// Livrarea cu curierul (aceleași valori ca în backend/src/validation.js, CURIER)
+export const PASI_CURIER = [
+  { value: "nepredata", label: "În atelier" },
+  { value: "gata_predare", label: "Gata de predare" },
+  { value: "preluata", label: "Preluată de curier" },
+  { value: "in_livrare", label: "În livrare" },
+  { value: "livrata", label: "Livrată" },
+];
+export const ETICHETE_CAMP = {
+  tip: "Tip piesă",
+  prioritate: "Metal prețios",
+  produsId: "Piesă din catalog",
+  descriere: "Detalii",
+  cantitate: "Cantitate",
+  pret: "Preț",
+  livrare: "Primire",
+  plata_metoda: "Plată",
+};
+export const ETICHETE_CERERE = { in_asteptare: "În așteptare", aprobata: "Aprobată", respinsa: "Respinsă" };
+
+// Valoare de afișat pentru un câmp dintr-o cerere de modificare
+export function arataValoare(camp, valoare) {
+  if (valoare === null || valoare === undefined || valoare === "") return "—";
+  if (camp === "tip") return ETICHETE_TIP[valoare] ?? valoare;
+  if (camp === "prioritate") return ETICHETE_METAL[valoare] ?? valoare;
+  if (camp === "livrare") return ETICHETE_LIVRARE[valoare] ?? valoare;
+  if (camp === "plata_metoda") return ETICHETE_PLATA[valoare] ?? valoare;
+  if (camp === "pret") return `${Number(valoare).toLocaleString("ro-RO")} lei`;
+  return String(valoare);
+}

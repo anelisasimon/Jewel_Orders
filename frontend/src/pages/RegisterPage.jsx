@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import poza from "../assets/produse/inel-safir.jpg";
 import styles from "./AuthForm.module.css";
 
 const PAROLA_MIN = 8;
@@ -44,7 +45,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className={`panel ${styles.wrap}`}>
+    <section className={`panel ${styles.vitrina}`}>
+      <div className={styles.poza} style={{ backgroundImage: `url(${poza})` }}>
+        <q>Piese create pentru momentele tale.</q>
+      </div>
+      <div className={styles.continut}>
       <h2>Cont nou</h2>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <label>
@@ -71,6 +76,7 @@ export default function RegisterPage() {
       <p className={styles.alt}>
         Ai deja cont? <Link to="/login">Autentifică-te</Link>
       </p>
+      </div>
     </section>
   );
 }

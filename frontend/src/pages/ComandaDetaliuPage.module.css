@@ -1,4 +1,4 @@
-.detail { max-width: 640px; margin: 0 auto; }
+.detail { max-width: 780px; margin: 0 auto; }
 
 .back {
   display: inline-block;
@@ -74,7 +74,7 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 .editBtn {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--gold-grad);
   border: none;
   box-shadow: 0 6px 16px rgba(184, 148, 63, 0.3);
@@ -88,3 +88,19 @@
 .deleteBtn:hover { background: var(--error-bg); }
 .editBtn:focus-visible,
 .deleteBtn:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
+
+.invoiceLink { color: var(--gold-accent); font-weight: 500; text-decoration: none; }
+.invoiceLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.invoiceLink:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
+
+/* Cereri de modificare ale comenzii */
+.cereri { margin-top: 24px; border-top: 1px solid var(--border-subtle); padding-top: 16px; }
+.cereri h3 { font-family: var(--font-title); font-size: 1.2rem; margin: 0 0 10px; }
+.cereri ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.cereri li { font-size: 0.9rem; color: var(--text-main); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.cereri small, .cereri em { color: var(--text-muted); }
+.stare { font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); }
+.in_asteptare { color: var(--status-text); background: var(--status-bg); border-color: var(--status-border); }
+.aprobata { color: var(--ok-text); background: var(--ok-bg); border-color: var(--ok-border); }
+.respinsa { color: var(--late); background: var(--error-bg); border-color: var(--error-border); }
+.fields small { display: block; margin-top: 6px; color: var(--text-muted); }

@@ -1,154 +1,212 @@
-@keyframes fade-down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+/* Antet: centrat și aerisit. Sus, o bară mică cu contul; dedesubt numele atelierului sub o scânteie aurie,
+   apoi navigația cu litere fine și un filet auriu care se estompează spre margini. */
+@keyframes fade-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
 .header {
   position: relative;
-  padding: 56px 20px 32px;
+  padding: 18px 20px 0;
   text-align: center;
-  border-bottom: 1px solid var(--border-subtle);
-  background: linear-gradient(180deg, var(--header-from) 0%, var(--header-to) 100%);
+  /* două lumini (roz și albastru) și câteva fire de sclipici, toate fine */
+  background:
+    radial-gradient(circle at 9% 18%, var(--spark) 0 1.3px, transparent 2.4px),
+    radial-gradient(circle at 17% 62%, var(--spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 27% 30%, var(--spark) 0 1.1px, transparent 2.2px),
+    radial-gradient(circle at 36% 78%, var(--spark) 0 1.2px, transparent 2.3px),
+    radial-gradient(circle at 63% 24%, var(--spark) 0 1.2px, transparent 2.3px),
+    radial-gradient(circle at 72% 70%, var(--spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 83% 36%, var(--spark) 0 1.3px, transparent 2.4px),
+    radial-gradient(circle at 92% 74%, var(--spark) 0 1.1px, transparent 2.2px),
+    radial-gradient(ellipse at 12% 0%, var(--pink-soft), transparent 60%),
+    radial-gradient(ellipse at 88% 0%, var(--blue-soft), transparent 60%);
   animation: fade-down 0.7s ease both;
 }
-
-.header::before {
+/* Două scântei mici de o parte și de alta a titlului */
+.header::before,
+.header::after {
   content: "";
-  display: block;
-  width: 12px;
-  height: 12px;
-  margin: 0 auto 22px;
-  transform: rotate(45deg);
+  position: absolute;
+  clip-path: var(--sparkle);
   background: linear-gradient(135deg, #f3e2b0, #b8943f);
-  box-shadow:
-    -46px 0 0 -5px var(--gold-soft),
-    46px 0 0 -5px var(--gold-soft),
-    -70px 0 0 -5px var(--gold-light),
-    70px 0 0 -5px var(--gold-light);
+  animation: twinkle 4.5s ease-in-out infinite;
+}
+.header::before { top: 88px; left: calc(50% - 300px); width: 13px; height: 13px; }
+.header::after { top: 118px; right: calc(50% - 292px); width: 9px; height: 9px; animation-delay: 1.8s; }
+@keyframes twinkle { 0%, 100% { opacity: 0.45; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (max-width: 720px) { .header::before, .header::after { display: none; } }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  max-width: 1040px;
+  margin: 0 auto;
+  min-height: 36px;
 }
 
 .title {
+  margin-top: 18px;
   font-family: var(--font-title);
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
-  letter-spacing: 8px;
-  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  margin-bottom: 10px;
-  padding-left: 8px;
-  background: linear-gradient(100deg, var(--title-ink) 20%, var(--gold-accent) 50%, var(--title-ink) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  line-height: 1.1;
+  padding-left: 0.2em; /* echilibrează spațierea de după ultima literă */
+  color: var(--title-ink);
+}
+/* Scânteia: stea cu patru colțuri, deasupra numelui */
+.title::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto 14px;
+  clip-path: var(--sparkle);
+  background: linear-gradient(135deg, #f3e2b0, #b8943f);
 }
 
 .tagline {
+  margin-top: 10px;
   font-family: var(--font-title);
-  color: var(--text-muted);
-  font-size: 1.2rem;
   font-style: italic;
+  font-size: 1.15rem;
+  color: var(--text-muted);
 }
 
 /* Navigația din antet */
 .nav {
-  margin-top: 24px;
+  margin-top: 26px;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 0 38px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--gold-soft), transparent) 1;
 }
 .link {
+  padding: 17px 0 15px;
   font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 2px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--gold-accent);
-  background: var(--field-bg);
-  border: 1px solid var(--gold-soft);
-  padding: 8px 22px;
-  border-radius: 999px;
-  transition: all 0.2s ease;
+  color: var(--text-muted);
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
-.link:hover { border-color: var(--gold-accent); }
+.link:hover { color: var(--gold-accent); }
 .link:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
-.active {
-  color: #ffffff;
-  background: var(--gold-grad);
-  border-color: transparent;
-  box-shadow: 0 5px 14px rgba(184, 148, 63, 0.3);
-}
+.active { color: var(--gold-accent); border-bottom-color: var(--gold-accent); }
 
-/* Butonul de comutare a temei, în colțul antetului */
+/* Butonul de comutare a temei și contul, în bara de sus */
 .themeToggle {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  padding: 7px 16px;
+  padding: 6px 15px;
   font-family: var(--font-body);
-  font-size: 0.8rem;
-  letter-spacing: 0.5px;
-  color: var(--gold-accent);
-  background: var(--field-bg);
-  border: 1px solid var(--gold-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
-.themeToggle:hover {
-  color: #ffffff;
-  background: var(--gold-grad);
-  border-color: transparent;
-}
+.themeToggle:hover { color: var(--gold-accent); border-color: var(--gold-soft); }
 .themeToggle:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
 
+.user {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+.rol {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 11px;
+  border-radius: 999px;
+}
+.rolAdmin { color: var(--gold-accent); border-color: var(--gold-soft); }
+.logout {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  padding: 6px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.logout:hover { color: var(--late); border-color: var(--error-border); }
+.logout:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
+
 .main {
-  max-width: 800px;
-  margin: 40px auto;
-  padding: 0 20px 60px;
+  max-width: 900px;
+  margin: 44px auto;
+  padding: 0 20px 64px;
 }
 
 .footer {
   text-align: center;
-  padding: 28px 20px 40px;
+  padding: 30px 20px 44px;
   font-family: var(--font-title);
   font-style: italic;
   font-size: 1.05rem;
   color: var(--text-muted);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--gold-soft), transparent) 1;
+}
+.footer::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 16px;
+  clip-path: var(--sparkle);
+  background: linear-gradient(135deg, #f3e2b0, #b8943f);
 }
 .contact {
   margin-top: 6px;
   font-family: var(--font-body);
   font-style: normal;
-  font-size: 0.8rem;
-  letter-spacing: 0.5px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
 }
 
 @media (max-width: 560px) {
-  .header { padding: 56px 16px 26px; }
-  .title { letter-spacing: 4px; }
-  .themeToggle { top: 12px; right: 12px; }
+  .title { letter-spacing: 0.12em; padding-left: 0.12em; }
+  .nav { gap: 0 22px; }
+  .topbar { justify-content: center; }
 }
 
-/* Etapa 11: numele utilizatorului și butonul de ieșire */
-.user {
+/* Număr de elemente noi lângă un link din meniu */
+.badge {
   display: inline-flex;
   align-items: center;
-  padding: 0 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-.logout {
-  font-family: var(--font-body);
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  background: transparent;
-  border: 1px solid var(--border-subtle);
-  padding: 8px 22px;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  margin-left: 7px;
+  padding: 0 5px;
   border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  background: var(--gold-accent);
+  color: var(--on-accent);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: 1px;
 }
-.logout:hover { color: var(--late); border-color: var(--error-border); }
-.logout:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
+
+/* Tema întunecată: fără scântei care licăresc lângă titlu, doar sclipici fin */
+:global(:root[data-theme="dark"]) .header::before,
+:global(:root[data-theme="dark"]) .header::after { display: none; }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .header::before,
+  :global(:root:not([data-theme="light"])) .header::after { display: none; }
+}

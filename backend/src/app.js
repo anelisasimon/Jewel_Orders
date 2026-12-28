@@ -3,6 +3,8 @@ import cors from "cors";
 import comenziRouter from "./routes/comenzi.js";
 import categoriiRouter from "./routes/categorii.js";
 import authRouter from "./routes/auth.js";
+import cereriRouter from "./routes/cereri.js";
+import notificariRouter from "./routes/notificari.js";
 import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
@@ -22,6 +24,8 @@ app.use("/auth", authRouter);
 
 // Tot ce e sub /comenzi cere un token valid
 app.use("/comenzi", requireAuth, comenziRouter);
+app.use("/cereri", requireAuth, cereriRouter);
+app.use("/notificari", requireAuth, notificariRouter);
 app.use("/categorii", categoriiRouter);
 
 // Rută necunoscută

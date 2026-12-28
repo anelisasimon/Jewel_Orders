@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import poza from "../assets/produse/inel-safir.jpg";
 import styles from "./AuthForm.module.css";
 
 export default function LoginPage() {
@@ -13,7 +14,8 @@ export default function LoginPage() {
   const [trimite, setTrimite] = useState(false);
 
   // Pagina pe care utilizatorul a încercat să o deschidă înainte de redirecționare
-  const destinatie = location.state?.from?.pathname || "/";
+  const from = location.state?.from;
+  const destinatie = from ? `${from.pathname}${from.search || ""}` : "/";
 
   if (user) return <Navigate to={destinatie} replace />;
 
@@ -35,7 +37,11 @@ export default function LoginPage() {
   }
 
   return (
-    <section className={`panel ${styles.wrap}`}>
+    <section className={`panel ${styles.vitrina}`}>
+      <div className={styles.poza} style={{ backgroundImage: `url(${poza})` }}>
+        <q>Fiecare piesă își spune povestea.</q>
+      </div>
+      <div className={styles.continut}>
       <h2>Autentificare</h2>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <label>
@@ -58,7 +64,8 @@ export default function LoginPage() {
       <p className={styles.alt}>
         Nu ai cont? <Link to="/register">Creează unul</Link>
       </p>
-      <p className={styles.demo}>Cont demo: ana@jewelorders.local / parola123</p>
+      <p className={styles.demo}>Conturi demo (parola123): ana@jewelorders.local (client), admin@jewelorders.local (administrator)</p>
+      </div>
     </section>
   );
 }

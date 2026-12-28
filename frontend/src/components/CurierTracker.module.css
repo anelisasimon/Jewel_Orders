@@ -1,0 +1,15 @@
+/* Traseul livrării: puncte legate printr-o linie; pașii făcuți primesc bifă, cel curent o scânteie */
+.pasi { list-style: none; display: flex; padding: 0; margin: 14px 0 6px; max-width: 560px; }
+.pasi li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.pasi li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; border-top: 2px dashed var(--border-subtle); }
+.pasi li:first-child::before { display: none; }
+.punct { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-bg); border: 2px solid var(--border-subtle); color: var(--text-muted); font-size: 0.8rem; }
+.facut { color: var(--text-main); }
+.facut::before { border-top: 2px solid var(--gold-accent) !important; }
+.facut .punct { background: var(--gold-grad); border-color: transparent; color: var(--on-accent); }
+.facut .punct::after { content: "✓"; }
+.curent { color: var(--text-main); font-weight: 600; }
+.curent::before { border-top: 2px solid var(--gold-accent) !important; }
+.curent .punct { border-color: var(--gold-accent); color: var(--gold-accent); box-shadow: 0 0 0 6px rgba(220, 202, 160, 0.3); }
+.curent .punct::after { content: "✦"; }
+@media (max-width: 480px) { .pasi li { font-size: 0.6rem; letter-spacing: 0.04em; } }

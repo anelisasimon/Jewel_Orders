@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import JewelIcon from "./JewelIcon.jsx";
 import ProductImage from "./ProductImage.jsx";
+import PlataBadge from "./PlataBadge.jsx";
 import StageTracker from "./StageTracker.jsx";
 import { ETICHETE_LIVRARE } from "../constants.js";
 import { ETAPE, ETICHETE_MATERIAL, formateazaData, infoTermen, lei } from "../utils.js";
@@ -8,7 +9,7 @@ import styles from "./JewelCard.module.css";
 
 const svg = { viewBox: "0 0 24 24", width: 17, height: 17, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
 
-export default function JewelCard({ task, onToggle, onAdvance, onEdit, onDelete }) {
+export default function JewelCard({ task, arataCont, onToggle, onAdvance, onEdit, onDelete }) {
   const info = task.gata ? null : infoTermen(task.termen);
   const ultimaEtapa = task.etapa === ETAPE.length - 1;
   const textAvans = task.gata
@@ -41,6 +42,8 @@ export default function JewelCard({ task, onToggle, onAdvance, onEdit, onDelete 
             <div className={styles.meta}>
               <span className={`badge badge-${task.prioritate}`}>{ETICHETE_MATERIAL[task.prioritate] || task.prioritate}</span>
               {task.categorie_nume && <span className={styles.categorie}>{task.categorie_nume}</span>}
+              {arataCont && task.cont_nume && <span className={styles.cont}>Cont: {task.cont_nume}</span>}
+              {task.cantitate > 1 && <span className={styles.metaItem}>{task.cantitate} bucăți</span>}
               {task.client && <span className={styles.metaItem}>Client: {task.client}</span>}
               {task.termen && (
                 <span className={info ? `${styles.metaItem} ${styles[info.clasa]}` : styles.metaItem}>
@@ -50,6 +53,7 @@ export default function JewelCard({ task, onToggle, onAdvance, onEdit, onDelete 
               )}
               {task.livrare && <span className={styles.metaItem}>{ETICHETE_LIVRARE[task.livrare]}</span>}
               {task.pret > 0 && <span className={`${styles.metaItem} ${styles.price}`}>{lei(task.pret)}</span>}
+              {task.pret > 0 && <PlataBadge comanda={task} />}
             </div>
           </div>
         </div>

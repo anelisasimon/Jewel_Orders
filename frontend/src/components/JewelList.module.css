@@ -1,3 +1,8 @@
+.list > li { animation: reveal 0.6s ease backwards; }
+.list > li:nth-child(2) { animation-delay: 0.07s; }
+.list > li:nth-child(3) { animation-delay: 0.14s; }
+.list > li:nth-child(4) { animation-delay: 0.21s; }
+.list > li:nth-child(n + 5) { animation-delay: 0.28s; }
 .list {
   list-style: none;
   display: flex;
@@ -13,4 +18,19 @@
   font-style: italic;
   padding: 40px 0;
 }
-.empty svg { display: block; margin: 0 auto 14px; color: var(--gold-soft); }
+.ill {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold-accent);
+  background: radial-gradient(circle at 30% 30%, var(--panel-bg), var(--pink-soft) 55%, var(--blue-soft));
+  box-shadow: 0 8px 24px rgba(150, 120, 140, 0.15);
+}
+.s1, .s2 { position: absolute; clip-path: var(--sparkle); background: linear-gradient(135deg, #f3e2b0, #b8943f); }
+.s1 { width: 14px; height: 14px; right: 6px; top: 12px; animation: sclipeste 3.6s ease-in-out infinite; }
+.s2 { width: 9px; height: 9px; left: 10px; bottom: 16px; background: #9fc2ef; animation: sclipeste 3.6s 1.6s ease-in-out infinite; }
+@keyframes sclipeste { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }

@@ -12,7 +12,7 @@ const BCRYPT_COST = 10;
 
 function creeazaToken(user) {
   return jwt.sign(
-    { sub: user.id, email: user.email },
+    { sub: user.id, email: user.email, rol: user.rol },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || "2h" }
   );
@@ -20,7 +20,7 @@ function creeazaToken(user) {
 
 // Hash-ul parolei nu pleacă niciodată către client
 function userPublic(user) {
-  return { id: user.id, nume: user.nume, email: user.email };
+  return { id: user.id, nume: user.nume, email: user.email, rol: user.rol };
 }
 
 // POST /auth/register
@@ -42,7 +42,7 @@ router.post("/register", async (req, res) => {
       "INSERT INTO users (nume, email, parola_hash) VALUES (?, ?, ?)",
       [nume, email, parolaHash]
     );
-    const user = { id: result.insertId, nume, email };
+    const user = { id: result.insertId, nume, email, rol: "client" }; // rolul din tabel are implicit "client"
     res.status(201).json({ token: creeazaToken(user), user: userPublic(user) });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
@@ -58,7 +58,7 @@ router.post("/login", async (req, res) => {
   const parola = String(req.body?.parola ?? "");
 
   const [rows] = await pool.query(
-    "SELECT id, nume, email, parola_hash FROM users WHERE email = ?",
+    "SELECT id, nume, email, rol, parola_hash FROM users WHERE email = ?",
     [email]
   );
   const user = rows[0];
@@ -75,7 +75,7 @@ router.post("/login", async (req, res) => {
 // GET /auth/me (verifică token-ul și întoarce utilizatorul curent)
 router.get("/me", requireAuth, async (req, res) => {
   const [rows] = await pool.query(
-    "SELECT id, nume, email FROM users WHERE id = ?",
+    "SELECT id, nume, email, rol FROM users WHERE id = ?",
     [req.user.id]
   );
   if (rows.length === 0) {

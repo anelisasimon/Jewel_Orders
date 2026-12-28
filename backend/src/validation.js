@@ -13,7 +13,14 @@ export const PRODUSE = [
   "cercei-smarald",
   "cercei-platina",
 ];
-export const NR_ETAPE = 5; // Proiectare, Turnare, Montare pietre, Finisare, Livrată
+export const PLATI = ["cash", "card"];
+export const LIMITA_CASH = 10_000; // lei; peste această sumă plata în numerar nu este permisă
+export const NR_ETAPE = 5;
+// Câmpuri care se blochează pentru client când lucrul a început (etapa >= 1) sau comanda e plătită:
+// se schimbă doar printr-o cerere de modificare aprobată de administrator
+export const CAMPURI_BLOCATE = ["tip", "prioritate", "produsId", "descriere", "cantitate", "pret", "livrare", "plata_metoda"];
+// Livrarea la domiciliu, în ordine; administratorul avansează câte un pas
+export const CURIER = ["nepredata", "gata_predare", "preluata", "in_livrare", "livrata"]; // Proiectare, Turnare, Montare pietre, Finisare, Livrată
 
 const TITLU_MAX = 100;
 const CLIENT_MIN = 2;
@@ -22,6 +29,7 @@ const DESCRIERE_MAX = 500;
 const ADRESA_MIN = 8;
 const ADRESA_MAX = 200;
 const PRET_MAX = 10_000_000;
+const CANTITATE_MAX = 100;
 
 // Data trebuie să fie reală, în forma aaaa-ll-zz (ex. 2027-02-14), sau șir gol
 function dataValida(text) {
@@ -127,6 +135,17 @@ export function valideazaComanda(body, { partial = false, existent = {} } = {}) 
     date.pret = 0;
   }
 
+  // cantitate: număr întreg 1..100 (pret este totalul comenzii)
+  if (!lipseste(body.cantitate)) {
+    if (!Number.isInteger(body.cantitate) || body.cantitate < 1 || body.cantitate > CANTITATE_MAX) {
+      erori.push(`cantitate trebuie să fie un număr întreg între 1 și ${CANTITATE_MAX}`);
+    } else {
+      date.cantitate = body.cantitate;
+    }
+  } else if (!partial) {
+    date.cantitate = 1;
+  }
+
   // produsId: din catalog sau null (piesă personalizată)
   if (!lipseste(body.produsId)) {
     if (body.produsId !== null && !PRODUSE.includes(body.produsId)) {
@@ -166,6 +185,22 @@ export function valideazaComanda(body, { partial = false, existent = {} } = {}) 
     date.adresa = "";
   }
 
+  // plata_metoda: numerar sau card (implicit numerar)
+  if (!lipseste(body.plata_metoda)) {
+    if (!PLATI.includes(body.plata_metoda)) erori.push(`plata_metoda trebuie să fie una din: ${PLATI.join(", ")}`);
+    else date.plata_metoda = body.plata_metoda;
+  } else if (!partial) {
+    date.plata_metoda = "cash";
+  }
+
+  // notificare_email: opțional, true/false (e-mail simulat când comanda pleacă spre domiciliu)
+  if (!lipseste(body.notificare_email)) {
+    if (typeof body.notificare_email !== "boolean") erori.push("notificare_email trebuie să fie true sau false");
+    else date.notificare_email = body.notificare_email;
+  } else if (!partial) {
+    date.notificare_email = false;
+  }
+
   // categorie_id: null sau lipsă înseamnă fără categorie
   if (!lipseste(body.categorie_id)) {
     const c = body.categorie_id;
@@ -188,6 +223,14 @@ export function valideazaComanda(body, { partial = false, existent = {} } = {}) 
       }
     } else if (final.livrare === "ridicare") {
       date.adresa = ""; // la ridicare din magazin nu se păstrează adresa
+    }
+  }
+
+  // Verificare între câmpuri: numerar doar până la limită (se verifică serverul, nu doar formularul)
+  if (erori.length === 0 && (!partial || "pret" in date || "plata_metoda" in date)) {
+    const final = { ...existent, ...date };
+    if (final.plata_metoda === "cash" && Number(final.pret) > LIMITA_CASH) {
+      erori.push(`plata în numerar nu poate depăși ${LIMITA_CASH.toLocaleString("ro-RO")} lei; alege plata cu cardul`);
     }
   }
 

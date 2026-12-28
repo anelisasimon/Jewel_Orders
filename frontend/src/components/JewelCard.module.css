@@ -171,7 +171,7 @@
   transition: all 0.2s ease;
 }
 .iconBtn:hover:not(:disabled) {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--gold-grad);
   border-color: transparent;
   transform: translateY(-2px);
@@ -215,4 +215,17 @@
     align-items: center;
     width: 100%;
   }
+}
+
+/* Administratorul vede al cui este contul comenzii */
+.cont {
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--text-main);
+  background: var(--field-bg);
+  border: 1px dashed var(--gold-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
 }

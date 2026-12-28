@@ -5,12 +5,12 @@ export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 const TOKEN_KEY = "jewelorders_token";
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(token) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  if (token) sessionStorage.setItem(TOKEN_KEY, token);
+  else sessionStorage.removeItem(TOKEN_KEY);
 }
 
 // AuthProvider înregistrează aici o funcție de ieșire din cont, pentru 401
@@ -85,4 +85,46 @@ export function fetchComanda(id) {
 // Lista comună de categorii (Etapa 10), folosită de select-ul din formular
 export function fetchCategorii() {
   return request("/categorii");
+}
+
+// Plata unei comenzi (simulată; nu se trimit date de card) și factura ei
+export function platesteComanda(id) {
+  return request(`/comenzi/${id}/plata`, { method: "POST" });
+}
+
+export function fetchFactura(id) {
+  return request(`/comenzi/${id}/factura`);
+}
+
+// Faza 3: cereri de modificare, livrare cu curier, notificări
+export function fetchCereriComanda(id) {
+  return request(`/comenzi/${id}/cereri`);
+}
+
+export function trimiteCerere(id, modificari, motiv) {
+  return request(`/comenzi/${id}/cereri`, { method: "POST", body: JSON.stringify({ modificari, motiv }) });
+}
+
+export function fetchCereri(status) {
+  return request(`/cereri${status ? `?status=${status}` : ""}`);
+}
+
+export function rezolvaCerere(id, aproba, raspuns) {
+  return request(`/cereri/${id}/${aproba ? "aproba" : "respinge"}`, { method: "POST", body: JSON.stringify({ raspuns }) });
+}
+
+export function seteazaCurier(id, status) {
+  return request(`/comenzi/${id}/curier`, { method: "POST", body: JSON.stringify({ status }) });
+}
+
+export function fetchNotificari() {
+  return request("/notificari");
+}
+
+export function fetchRezumat() {
+  return request("/notificari/rezumat");
+}
+
+export function marcheazaCitite() {
+  return request("/notificari/citite", { method: "POST" });
 }

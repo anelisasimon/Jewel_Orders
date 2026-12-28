@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { fetchRezumat } from "../api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import Bokeh from "./Bokeh.jsx";
 import Toasts from "./Toasts.jsx";
 import styles from "./Layout.module.css";
 
@@ -17,8 +19,17 @@ function temaInitiala() {
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const [toasts, setToasts] = useState([]);
-  const { user, logout } = useAuth();
+  const { user, esteAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Mesaje necitite și (pentru administrator) cereri care așteaptă răspuns; se actualizează la fiecare schimbare de pagină
+  const [rezumat, setRezumat] = useState({ necitite: 0, cereri_in_asteptare: 0 });
+  const reimprospateazaRezumat = useCallback(() => {
+    fetchRezumat().then(setRezumat).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (user) reimprospateazaRezumat();
+  }, [user, location.pathname, reimprospateazaRezumat]);
 
   function handleLogout() {
     logout();
@@ -45,29 +56,57 @@ export default function Layout() {
 
   return (
     <>
+      <Bokeh />
       <header className={styles.header}>
-        <button className={styles.themeToggle} onClick={handleTema} aria-pressed={tema === "dark"}>
-          {tema === "dark" ? "Mod luminos" : "Mod întunecat"}
-        </button>
+        <div className={styles.topbar}>
+          {user && (
+            <>
+              <span className={styles.user}>{user.nume}</span>
+              <span className={esteAdmin ? `${styles.rol} ${styles.rolAdmin}` : styles.rol}>{esteAdmin ? "Administrator" : "Client"}</span>
+              <button type="button" className={styles.logout} onClick={handleLogout} data-testid="logout">
+                Ieșire
+              </button>
+            </>
+          )}
+          <button className={styles.themeToggle} onClick={handleTema} aria-pressed={tema === "dark"}>
+            {tema === "dark" ? "Mod luminos" : "Mod întunecat"}
+          </button>
+        </div>
         <h1 className={styles.title}>Jewel Orders</h1>
         <p className={styles.tagline}>Gestiunea comenzilor personalizate din atelierul de bijuterii.</p>
         <nav className={styles.nav} data-testid="nav">
           {user && (
             <NavLink to="/" end className={navClass}>
-              Comenzi
+              {esteAdmin ? "Toate comenzile" : "Comenzile mele"}
+            </NavLink>
+          )}
+          <NavLink to="/catalog" className={navClass}>
+            Catalog
+          </NavLink>
+          {esteAdmin && (
+            <NavLink to="/admin" className={navClass}>
+              Administrare
+              {rezumat.cereri_in_asteptare > 0 && (
+                <span className={styles.badge} data-testid="badge-cereri" aria-label={`${rezumat.cereri_in_asteptare} cereri în așteptare`}>
+                  {rezumat.cereri_in_asteptare}
+                </span>
+              )}
+            </NavLink>
+          )}
+          {user && (
+            <NavLink to="/notificari" className={navClass}>
+              Mesaje
+              {rezumat.necitite > 0 && (
+                <span className={styles.badge} data-testid="badge-mesaje" aria-label={`${rezumat.necitite} mesaje necitite`}>
+                  {rezumat.necitite}
+                </span>
+              )}
             </NavLink>
           )}
           <NavLink to="/despre" className={navClass}>
             Despre
           </NavLink>
-          {user ? (
-            <>
-              <span className={styles.user}>{user.nume}</span>
-              <button type="button" className={styles.logout} onClick={handleLogout} data-testid="logout">
-                Ieșire
-              </button>
-            </>
-          ) : (
+          {!user && (
             <>
               <NavLink to="/login" className={navClass}>
                 Autentificare
@@ -81,7 +120,7 @@ export default function Layout() {
       </header>
 
       <main className={styles.main}>
-        <Outlet context={{ showToast }} />
+        <Outlet context={{ showToast, reimprospateazaRezumat }} />
       </main>
 
       <footer className={styles.footer}>

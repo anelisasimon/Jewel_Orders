@@ -54,7 +54,8 @@
   background-position: right 14px center;
 }
 .form select:invalid { color: var(--text-muted); }
-.form select option { color: #2d2621; }
+/* Lista deschisă urmează tema: text alb pe fundal închis, text închis pe fundal luminos */
+.form select option { color: var(--text-main); background-color: var(--field-bg); }
 
 .priceBox {
   display: flex;
@@ -99,7 +100,7 @@
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--gold-grad);
   border: none;
   border-radius: 10px;
@@ -224,3 +225,26 @@
   accent-color: var(--gold-accent);
   cursor: pointer;
 }
+
+/* Indicații sub grupul de opțiuni (plata) */
+.hint {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Notă pentru câmpurile blocate (clientul poate trimite o cerere de modificare) */
+.form .locked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--status-border);
+  background: var(--status-bg);
+  color: var(--status-text);
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+.form .locked p { margin: 0; flex: 1 1 260px; }

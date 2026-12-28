@@ -1,0 +1,59 @@
+.dialog {
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  box-shadow: 0 30px 80px rgba(40, 28, 10, 0.35);
+  overflow-x: hidden;
+}
+.dialog::backdrop { background: rgba(30, 22, 12, 0.5); backdrop-filter: blur(3px); }
+.dialog :global(.panel) { border: none; box-shadow: none; animation: none; background: transparent; }
+.note { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 14px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.grid label, .motiv { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--text-muted); }
+.grid select, .grid input, .motiv textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--field-bg);
+  color: var(--text-main);
+  font: inherit;
+}
+.grid select option { color: var(--text-main); background-color: var(--field-bg); }
+.motiv { margin-top: 12px; }
+.price { margin: 14px 0 0; color: var(--text-main); }
+.price span { color: var(--text-muted); font-size: 0.85rem; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+@media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Butoanele dialogului, în stilul butoanelor din formular */
+.actions button {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: none;
+  color: var(--on-accent);
+  background: var(--gold-grad);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.actions button:hover:not(:disabled) { transform: translateY(-2px); }
+.actions button:disabled { opacity: 0.55; cursor: default; }
+.actions button:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
+.actions .ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); }

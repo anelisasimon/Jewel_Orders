@@ -1,0 +1,132 @@
+.dialog {
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 460px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  box-shadow: 0 30px 80px rgba(40, 28, 10, 0.35);
+}
+.dialog { overflow-x: hidden; }
+.dialog::backdrop { background: rgba(30, 22, 12, 0.55); backdrop-filter: blur(3px); }
+.dialog :global(.panel) { border: none; box-shadow: none; animation: none; background: transparent; }
+
+.sim {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--field-bg);
+  border: 1px dashed var(--gold-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 14px;
+  color: var(--text-main);
+}
+.sum strong { font-family: var(--font-title); font-size: 1.6rem; color: var(--gold-accent); }
+
+.form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.full { grid-column: 1 / -1; }
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.form input {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-main);
+  background-color: var(--field-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.form input:focus { outline: none; border-color: var(--gold-accent); box-shadow: 0 0 0 4px rgba(184, 148, 63, 0.15); }
+.form input:disabled { opacity: 0.6; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.primary {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #1c1608;
+  background: linear-gradient(135deg, #dcb865, #b8943f);
+  border: none;
+  border-radius: 999px;
+  padding: 13px 22px;
+  cursor: pointer;
+}
+.primary:disabled { opacity: 0.7; cursor: progress; }
+.primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--gold-accent); outline-offset: 2px; }
+.secondary {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+.secondary:hover:not(:disabled) { color: var(--text-main); border-color: var(--gold-soft); }
+
+.success { position: relative; text-align: center; padding: 8px 0; }
+.success p { color: var(--text-muted); margin: 8px 0 18px; }
+.check {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin: 6px auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold-grad);
+  box-shadow: 0 0 0 9px rgba(220, 202, 160, 0.3), 0 0 0 20px rgba(220, 202, 160, 0.14);
+  animation: aparitie 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.check svg { width: 38px; }
+.check path { fill: none; stroke: var(--on-accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: traseaza 0.7s 0.3s ease forwards; }
+@keyframes traseaza { to { stroke-dashoffset: 0; } }
+@keyframes aparitie { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+/* scântei care se împrăștie în jurul bifei */
+.confetti { position: absolute; left: 50%; top: 48px; width: 0; height: 0; pointer-events: none; }
+.confetti i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  clip-path: var(--sparkle);
+  background: var(--gold-accent);
+  animation: imprastie 1.1s 0.35s ease-out both;
+  --a: calc(var(--k) * 45deg);
+}
+.confetti i:nth-child(3n) { background: #e9a9bd; }
+.confetti i:nth-child(3n + 1) { background: #9fc2ef; width: 9px; height: 9px; margin: -4.5px; }
+@keyframes imprastie {
+  from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.3); }
+  to { opacity: 0; transform: rotate(var(--a)) translateY(-120px) scale(1.2); }
+}

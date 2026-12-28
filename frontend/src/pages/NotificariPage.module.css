@@ -1,0 +1,12 @@
+.note { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 16px; }
+.citite { margin-bottom: 14px; }
+.lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.item { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--field-bg); color: var(--text-main); }
+.item p { margin: 4px 0; font-size: 0.92rem; }
+.item small, .item time { color: var(--text-muted); font-size: 0.8rem; }
+.noua { border-color: var(--gold-soft); box-shadow: 0 0 0 3px rgba(184, 148, 63, 0.12); }
+.cap { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.tip { font-size: 0.66rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-muted); }
+.email { color: var(--gold-accent); border-color: var(--gold-soft); }
+.link { color: var(--gold-accent); text-decoration: none; font-weight: 500; font-size: 0.88rem; }
+.link:hover { text-decoration: underline; }

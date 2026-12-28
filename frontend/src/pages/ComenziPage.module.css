@@ -14,9 +14,9 @@
 }
 .ornament::after { transform: scaleX(-1); }
 .ornament span {
-  width: 9px;
-  height: 9px;
-  transform: rotate(45deg);
+  width: 16px;
+  height: 16px;
+  clip-path: var(--sparkle);
   background: linear-gradient(135deg, #f3e2b0, #b8943f);
 }
 
@@ -57,7 +57,7 @@
 }
 .filterBtn:hover { border-color: var(--gold-soft); color: var(--gold-accent); }
 .filterBtn.active {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--gold-grad);
   border-color: transparent;
   box-shadow: 0 5px 14px rgba(184, 148, 63, 0.3);
@@ -96,4 +96,4 @@ select.field {
   background-repeat: no-repeat;
   background-position: right 14px center;
 }
-select.field option { color: #2d2621; }
+select.field option { color: var(--text-main); background-color: var(--field-bg); }
