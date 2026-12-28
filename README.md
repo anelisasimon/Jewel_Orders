@@ -1,4 +1,4 @@
-# JewelOrders
+﻿# JewelOrders
 A complete order management web system for a custom jewelry boutique, tracking bespoke pieces, materials, manufacturing status, and customer deliveries.
 
 ## Data model
@@ -213,12 +213,13 @@ reuses the order form.
 
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L18-L58](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/database/schema.sql#L18-L58) | read |
-| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/docker-compose.yml#L17-L21) (volume) | restart, refresh |
-| S10-R3 | list shows the category name via JOIN | [routes/comenzi.js#L10-L18](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L10-L18) (SELECT_COMANDA), [routes/comenzi.js#L66-L74](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L66-L74) | open the list |
-| S10-R4 | add, edit, toggle, delete from the UI | [ComandaDetaliuPage.jsx#L48-L64](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L48-L64), [ComandaDetaliuPage.jsx#L174-L181](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L174-L181) | try each |
-| S10-R5 | no SQL built from client values | [routes/comenzi.js#L46-L141](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L46-L141) (all values use ?) | search for ${ in queries |
-| S10-R6 | .env not on GitHub, app user not root | [.gitignore#L5-L6](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/.gitignore#L5-L6), [backend/.env.example](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/.env.example) | repo file list |
-| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/docker-compose.yml) | run both |
-| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-10.md) | read |
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L18-L58](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/database/schema.sql#L18-L58) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/docker-compose.yml#L17-L21) (volume) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [routes/comenzi.js#L10-L18](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/backend/src/routes/comenzi.js#L10-L18) (SELECT_COMANDA), [routes/comenzi.js#L66-L74](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/backend/src/routes/comenzi.js#L66-L74) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ComandaDetaliuPage.jsx#L48-L64](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/frontend/src/pages/ComandaDetaliuPage.jsx#L48-L64), [ComandaDetaliuPage.jsx#L174-L181](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/frontend/src/pages/ComandaDetaliuPage.jsx#L174-L181) | try each |
+| S10-R5 | no SQL built from client values | [routes/comenzi.js#L46-L141](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/backend/src/routes/comenzi.js#L46-L141) (all values use ?) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user not root | [.gitignore#L5-L6](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/.gitignore#L5-L6), [backend/.env.example](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/backend/.env.example) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/README.md), [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/bcfb7149312f6276f232d965a6d2d1f0e89fbafc/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | link to the commit | commit history |
+
