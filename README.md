@@ -35,13 +35,13 @@ npm install
 npm run dev
 ```
 Then open http://localhost:5173.
-Reset the data to the sample data: `docker compose down -v`, then `docker compose up -d`.
+Reset the data to the sample data (also needed after a schema change): `docker compose down -v`, then `docker compose up -d --wait`.
 
 ## AI usage
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Defining project theme data model, generating HTML/CSS template, JavaScript data logic, and documentation |
-| Claude | Adapting the project from stage 5 onward (React state, API, routing, backend, MariaDB, authentication), debugging and documentation |
+| Claude | Adapting the project from stage 5 onward (React state, API, routing, backend, MariaDB, authentication, payment, invoice, courier, change requests), the visual redesign, debugging and documentation |
 
 Details per stage: see the ai-log/ folder.
 
@@ -92,8 +92,53 @@ reuses the order form.
 ## Stage 11: authentication with JWT
 Register and login with hashed passwords (bcrypt) and JWT. Every order belongs to a
 user, and the user id always comes from the token, never from the request body.
-Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password parola123.
+Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local (clients) and
+admin@jewelorders.local (administrator), password parola123 for all three. The password is
+public and meant for development only.
 `backend/.env` needs a long random `JWT_SECRET` (see `backend/.env.example`).
+
+## Beyond the stages: the complete order workflow
+Features added on top of the stage requirements, all covered by `npm run smoke` in `backend/`.
+
+**Accounts and roles**
+- Login and logout. Two roles: client and administrator. The administrator account is
+  created by the seed data (`admin@jewelorders.local`); registration always creates a client.
+- A client sees and edits only their own orders. The administrator sees all orders, with
+  the client name, and has an extra "Administrare" page (statistics, change requests,
+  deliveries, orders per account, orders by due date).
+- The login token is kept in `sessionStorage`: closing the browser logs the user out.
+
+**Orders, payment and invoice**
+- Orders are placed from a product catalog (real photos) or as a custom piece.
+- Payment method: cash (limited to 10,000 lei) or card. A card opens a simulated payment
+  screen; the order is created only after the payment succeeds, so an unpaid card order
+  never reaches the workshop. Card data stays in the browser and is never sent to the server.
+  Test cards: `4242 4242 4242 4242` is accepted, `4000 0000 0000 0002` is declined.
+- An invoice is issued when the order is registered (a printable page per order).
+
+**Courier**
+- Home deliveries have a courier status managed by the administrator (there is no separate
+  courier role): not handed over, ready for handover, picked up, out for delivery, delivered.
+  A step can be set only once the piece is finished, and an unpaid card order is refused.
+  A cash order becomes paid when it is marked delivered.
+- Optional simulated e-mail: if the client ticks the box on the order, a message appears in
+  their "Mesaje" page when the order goes out for delivery.
+
+**Locked fields and change requests**
+- After production starts or the order is paid, the price, material and type are locked for
+  the client. The client sends a change request with a reason, and the administrator
+  approves (the change is applied) or rejects it, with an optional answer. There is one
+  pending request per order.
+
+**Design**
+- Pastel light theme (pink and pale blue with gold) and a graphite and champagne dark theme,
+  following the system setting with a manual toggle. Details: sparkles, soft floating
+  lights, a pearl string for the order stages, a delivery route for the courier status,
+  quick preview in the catalog, animated confirmation after payment. Animations respect
+  `prefers-reduced-motion`.
+
+**Pages:** orders list, order detail, invoice, catalog, messages, administration, about,
+login, register, 404.
 
 ## Status
 - [x] Stage 1: static mockup
@@ -117,20 +162,20 @@ Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password paro
 | S1-R1 | README: description, fields, sample data, how to run | README.md | read |
 | S1-R2 | AI usage section | README.md | read |
 | S1-R3 | AI log for stage 1 | ai-log/etapa-01.md | read |
-| S1-R4 | header, form (text + select), 3 cards with own data | [index.html#L12-L65](https://github.com/anelisasimon/Jewel_Orders/blob/main/index.html#L12-L65) | open the page |
-| S1-R5 | finished card looks different | [style.css#L154-L157](https://github.com/anelisasimon/Jewel_Orders/blob/main/style.css#L154-L157) | look at the card |
-| S1-R6 | 2 columns on desktop, 1 under 700px | [style.css#L173-L177](https://github.com/anelisasimon/Jewel_Orders/blob/main/style.css#L173-L177) | resize < 700px |
-| S1-R7 | visible focus, readable dark theme | [style.css#L168-L191](https://github.com/anelisasimon/Jewel_Orders/blob/main/style.css#L168-L191) | Tab; dark mode |
+| S1-R4 | header, form (text + select), 3 cards with own data | [mockup/index.html#L12-L65](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/index.html#L12-L65) | open the page |
+| S1-R5 | finished card looks different | [mockup/style.css#L154-L157](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/style.css#L154-L157) | look at the card |
+| S1-R6 | 2 columns on desktop, 1 under 700px | [mockup/style.css#L173-L177](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/style.css#L173-L177) | resize < 700px |
+| S1-R7 | visible focus, readable dark theme | [mockup/style.css#L168-L191](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/style.css#L168-L191) | Tab; dark mode |
 | S1-R8 | commit "Stage 1" pushed | [Commit Stage 1](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
 
 ### Stage 2 verification checklist
 | ID | Requirement | Where (permalink) | How to check |
 | :--- | :--- | :--- | :--- |
-| S2-R1 | JS file linked, logs on page load | [index.html#L64](https://github.com/anelisasimon/Jewel_Orders/blob/main/index.html#L64) | open page, F12 |
-| S2-R2 | 3+ items with id, name, state, tag | [taskuri.js#L2-L6](https://github.com/anelisasimon/Jewel_Orders/blob/main/taskuri.js#L2-L6) | read |
-| S2-R3 | list, count, search, add, toggle, delete | [taskuri.js#L11-L64](https://github.com/anelisasimon/Jewel_Orders/blob/main/taskuri.js#L11-L64) | console output |
-| S2-R4 | add rejects empty name and invalid tag | [taskuri.js#L30-L38](https://github.com/anelisasimon/Jewel_Orders/blob/main/taskuri.js#L30-L38) | last 2 console lines |
-| S2-R5 | original array unchanged after add | [taskuri.js#L75](https://github.com/anelisasimon/Jewel_Orders/blob/main/taskuri.js#L75) | console line |
+| S2-R1 | JS file linked, logs on page load | [mockup/index.html#L64](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/index.html#L64) | open page, F12 |
+| S2-R2 | 3+ items with id, name, state, tag | [mockup/taskuri.js#L2-L6](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/taskuri.js#L2-L6) | read |
+| S2-R3 | list, count, search, add, toggle, delete | [mockup/taskuri.js#L11-L64](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/taskuri.js#L11-L64) | console output |
+| S2-R4 | add rejects empty name and invalid tag | [mockup/taskuri.js#L30-L38](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/taskuri.js#L30-L38) | last 2 console lines |
+| S2-R5 | original array unchanged after add | [mockup/taskuri.js#L75](https://github.com/anelisasimon/Jewel_Orders/blob/main/mockup/taskuri.js#L75) | console line |
 | S2-R6 | README Stage 2 section + AI log | README.md, [ai-log/etapa-02.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-02.md) | read |
 | S2-R7 | commit "Stage 2" pushed | [Commit Stage 2](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
 
@@ -140,7 +185,7 @@ Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password paro
 | S3-R1 | npm run dev starts without errors | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/package.json) | npm install, npm run dev |
 | S3-R2 | app name and counter computed from data | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | edit data, save |
 | S3-R3 | data from README, not from the example | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | compare with README |
-| S3-R4 | stage 1 styles reused | [frontend/src/App.css](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.css) | look at the page |
+| S3-R4 | stage 1 styles reused | frontend/src/App.css (replaced by CSS Modules in stage 8, see the Stage 3 and Stage 5 commits) | look at the page |
 | S3-R5 | node_modules ignored, build passes | [frontend/.gitignore](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/.gitignore) | npm run build |
 | S3-R6 | README Stage 3 section + AI log | README.md, [ai-log/etapa-03.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-03.md) | read |
 | S3-R7 | commit "Stage 3" pushed | [Commit Stage 3](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
@@ -164,14 +209,14 @@ Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password paro
 | S5-R3 | delete removes the item | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx), [frontend/src/components/JewelCard.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/components/JewelCard.jsx) | click Delete |
 | S5-R4 | header counter derived, not in state | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | toggle, watch header |
 | S5-R5 | immutable updates (no push, splice, assignment) | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | read |
-| S5-R6 | light/dark toggle: state + data-theme on html | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx), [frontend/src/App.css](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.css) | click the button, both system themes |
+| S5-R6 | light/dark toggle: state + data-theme on html | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx), frontend/src/App.css (replaced by CSS Modules in stage 8, see the Stage 3 and Stage 5 commits) | click the button, both system themes |
 | S5-R7 | no console warnings; README + AI log | README.md, [ai-log/etapa-05.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-05.md) | F12, Console |
 | S5-R8 | commit "Stage 5" pushed | [Commit Stage 5](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
 
 ### Stage 6 verification checklist
 | ID | Requirement | Where (permalink) | How to check |
 | :--- | :--- | :--- | :--- |
-| S6-R1 | npm run api starts, route shows JSON | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/package.json), [frontend/db.json](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/db.json) | open localhost:3001/comenzi |
+| S6-R1 | npm run api starts, route shows JSON | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/package.json), frontend/db.json (removed in stage 9 together with json-server, see the Stage 6 commit) | open localhost:3001/comenzi |
 | S6-R2 | data no longer in React code | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | read (useState([])) |
 | S6-R3 | loading message while waiting | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | --delay 4000 |
 | S6-R4 | error message when API is down | [frontend/src/App.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/App.jsx) | stop npm run api, refresh |
@@ -244,3 +289,31 @@ Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password paro
 | S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Ieșire |
 | S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/README.md), [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/ai-log/etapa-11.md) | read |
 | S11-R9 | commit "Stage 11" pushed | https://github.com/anelisasimon/Jewel_Orders/commit/2d542e547880ab2629fbe91ddb27901db2e193d5 | commit history |
+
+### Stage 10 verification checklist
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S10-R1 | three tables with primary and foreign keys (`users`, `categorii`, `comenzi`) | [schema.sql#L20-L76](https://github.com/anelisasimon/Jewel_Orders/blob/main/database/schema.sql#L20-L76) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/anelisasimon/Jewel_Orders/blob/main/docker-compose.yml#L17-L21), [volumes#L29-L30](https://github.com/anelisasimon/Jewel_Orders/blob/main/docker-compose.yml#L29-L30) | add an order, restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [comenzi.js (SELECT_COMANDA)#L15-L24](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L15-L24) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ComandaDetaliuPage.jsx (edit)#L58-L63](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/pages/ComandaDetaliuPage.jsx#L58-L63), [(delete)#L112-L121](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/pages/ComandaDetaliuPage.jsx#L112-L121) | try each |
+| S10-R5 | no SQL built from client values; every value is a `?` parameter | [comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js) (the only `${}` in SQL are fixed constants and column names validated server side) | search for `${` in queries |
+| S10-R6 | `.env` not on GitHub, app user is not root | [.gitignore#L6-L6](https://github.com/anelisasimon/Jewel_Orders/blob/main/.gitignore#L6-L6), [.env.example#L6-L8](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/.env.example#L6-L8) | repo file list |
+| S10-R7 | `compose up` starts the DB, `down -v` resets it | [docker-compose.yml#L1-L4](https://github.com/anelisasimon/Jewel_Orders/blob/main/docker-compose.yml#L1-L4) | run both |
+| S10-R8 | README Stage 10 section + AI log | README.md, [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
+
+### Stage 11 verification checklist
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [auth.js#L27-L53](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/auth.js#L27-L53) | `SELECT parola_hash FROM users` |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [auth.js#L56-L73](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/auth.js#L56-L73) | wrong password, unknown e-mail |
+| S11-R3 | protected route returns 401 without token | [app.js#L23-L29](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/app.js#L23-L29), [auth.js#L4-L20](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/middleware/auth.js#L4-L20) | curl without header |
+| S11-R4 | two users see different lists | [comenzi.js (req.user.id)#L97-L104](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L97-L104) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [comenzi.js (getComanda)#L69-L75](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L69-L75), [(loadComanda)#L82-L94](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L82-L94) | curl with Ana's token on Bogdan's id |
+| S11-R6 | `user_id` comes only from `req.user.id` | [comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js), [middleware/auth.js#L14-L15](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/middleware/auth.js#L14-L15) | search for `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/auth/AuthContext.jsx#L11-L25), [api.js#L7-L14](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/api.js#L7-L14) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | README.md, [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [Commit Stage 11](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
+
+Notes for the reviewer: the administrator role (`admin@jewelorders.local`) is the only account that sees every order; two clients created through `POST /auth/register` always get the `client` role and see only their own orders (S11-R4, S11-R5). The token is kept in `sessionStorage`, so a refresh keeps the session and closing the browser ends it. This is a known trade-off: any script that runs in the page can read it, which is why real applications prefer `httpOnly` cookies.
