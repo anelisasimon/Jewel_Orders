@@ -1,4 +1,4 @@
-﻿# JewelOrders
+# JewelOrders
 A complete order management web system for a custom jewelry boutique, tracking bespoke pieces, materials, manufacturing status, and customer deliveries.
 
 ## Data model
@@ -235,12 +235,12 @@ Demo accounts: ana@jewelorders.local and bogdan@jewelorders.local, password paro
 
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L27-L53](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/auth.js#L27-L53) | SELECT parola_hash FROM users |
-| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L56-L73](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/auth.js#L56-L73) | wrong password, unknown email |
-| S11-R3 | protected route returns 401 without token | [app.js#L21-L24](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/app.js#L21-L24), [middleware/auth.js#L4-L20](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/middleware/auth.js#L4-L20) | curl without header |
-| S11-R4 | two users see different lists | [routes/comenzi.js#L66-L73](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L66-L73) (req.user.id) | log in as Ana, then Bogdan |
-| S11-R5 | another user's item gives 404 on read, update and delete | [routes/comenzi.js#L51-L64](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L51-L64) (loadComanda) | curl with Ana's token on Bogdan's id |
-| S11-R6 | user_id comes only from req.user.id | [routes/comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js) | search for DEMO_USER_ID, req.body.user_id |
-| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Ieșire |
-| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-11.md) | read |
-| S11-R9 | commit "Stage 11" pushed | link to the commit | commit history |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L27-L53](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/routes/auth.js#L27-L53) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L56-L73](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/routes/auth.js#L56-L73) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L21-L24](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/app.js#L21-L24), [middleware/auth.js#L4-L20](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/middleware/auth.js#L4-L20) | curl without header |
+| S11-R4 | two users see different lists | [routes/comenzi.js#L66-L73](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/routes/comenzi.js#L66-L73) (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/comenzi.js#L51-L64](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/routes/comenzi.js#L51-L64) (loadComanda) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [routes/comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/backend/src/routes/comenzi.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/README.md), [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | https://github.com/anelisasimon/Jewel_Orders/commit/2d542e547880ab2629fbe91ddb27901db2e193d5 | commit history |
