@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import EditDialog from "../components/EditDialog.jsx";
 import JewelList from "../components/JewelList.jsx";
 import OrderForm from "../components/OrderForm.jsx";
-import { createComanda, deleteComanda, fetchComenzi, updateComanda } from "../api.js";
+import { createComanda, deleteComanda, fetchCategorii, fetchComenzi, updateComanda } from "../api.js";
 import { ETAPE, lei } from "../utils.js";
 import styles from "./ComenziPage.module.css";
 
@@ -16,6 +16,7 @@ const FILTRE = [
 export default function ComenziPage() {
   const { showToast } = useOutletContext(); // notificările sunt în Layout
   const [taskuri, setTaskuri] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filtru, setFiltru] = useState("toate");
@@ -28,10 +29,14 @@ export default function ComenziPage() {
     let ignore = false; // nu se setează state dacă pagina s-a închis între timp
     async function load() {
       try {
-        const data = await fetchComenzi();
-        if (!ignore) setTaskuri(data);
+        // cele două cereri pornesc în paralel
+        const [dateComenzi, dateCategorii] = await Promise.all([fetchComenzi(), fetchCategorii()]);
+        if (!ignore) {
+          setTaskuri(dateComenzi);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
-        if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Pornește serverul (npm run dev în backend)?`);
+        if (!ignore) setError(`Nu am putut încărca datele: ${err.message}. Pornește baza de date (docker compose up -d) și serverul (npm run dev în backend)?`);
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -46,13 +51,12 @@ export default function ComenziPage() {
   // handleAdd și handleSave nu prind eroarea: o lasă să ajungă în formular.
   async function handleAdd(date) {
     const creat = await createComanda({ ...date, gata: false }); // serverul întoarce comanda cu id
-    setTaskuri((prev) => [...prev, creat]);
+    setTaskuri((prev) => [creat, ...prev]);
     setError(null);
     showToast("Comanda a fost înregistrată.");
   }
 
-  async function handleSave(date) {
-    const { id, ...changes } = date;
+  async function handleSave(id, changes) {
     const actualizat = await updateComanda(id, changes);
     setTaskuri((prev) => prev.map((t) => (t.id === id ? actualizat : t)));
     setError(null);
@@ -94,12 +98,12 @@ export default function ComenziPage() {
       setTaskuri((prev) => prev.filter((t) => t.id !== id));
       setError(null);
       showToast("Comanda a fost ștearsă.", async () => {
-        // Anularea recreează comanda pe server (primește un id nou) și o pune la final
+        // Anularea recreează comanda pe server (primește un id nou) și o pune la început
         const fara = { ...comanda };
         delete fara.id;
         try {
           const recreata = await createComanda(fara);
-          setTaskuri((prev) => [...prev, recreata]);
+          setTaskuri((prev) => [recreata, ...prev]);
         } catch (err) {
           setError(`Nu am putut restaura comanda: ${err.message}`);
         }
@@ -121,14 +125,14 @@ export default function ComenziPage() {
     .sort((a, b) =>
       sortare === "termen" ? (a.termen || "9999").localeCompare(b.termen || "9999")
       : sortare === "pret" ? (b.pret || 0) - (a.pret || 0)
-      : 0
+      : Number(a.gata) - Number(b.gata) // ordinea implicită, ca la server: întâi cele active
     );
 
   return (
     <>
       <section className="panel">
         <h2>Comandă nouă</h2>
-        <OrderForm textButon="Înregistrează comanda" onSubmit={handleAdd} />
+        <OrderForm categorii={categorii} textButon="Înregistrează comanda" onSubmit={handleAdd} />
       </section>
 
       <div className={styles.ornament} aria-hidden="true"><span /></div>
@@ -161,7 +165,7 @@ export default function ComenziPage() {
             <div className={styles.toolbar}>
               <input type="search" className={`${styles.field} ${styles.search}`} value={cauta} onChange={(e) => setCauta(e.target.value)} placeholder="Caută după piesă sau client…" aria-label="Caută comenzi" />
               <select className={styles.field} value={sortare} onChange={(e) => setSortare(e.target.value)} aria-label="Sortare">
-                <option value="adaugare">Ordinea adăugării</option>
+                <option value="adaugare">Cele mai noi primele</option>
                 <option value="termen">Termen apropiat</option>
                 <option value="pret">Preț descrescător</option>
               </select>
@@ -178,7 +182,7 @@ export default function ComenziPage() {
         )}
       </section>
 
-      {editata && <EditDialog key={editata.id} comanda={editata} onSave={handleSave} onClose={() => setEditata(null)} />}
+      {editata && <EditDialog key={editata.id} comanda={editata} categorii={categorii} onSave={handleSave} onClose={() => setEditata(null)} />}
     </>
   );
 }

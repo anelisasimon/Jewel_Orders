@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import comenziRouter from "./routes/comenzi.js";
+import categoriiRouter from "./routes/categorii.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/health", (req, res) => {
 
 // Resursa temei proprii: comenzi
 app.use("/comenzi", comenziRouter);
+app.use("/categorii", categoriiRouter);
 
 // Rută necunoscută
 app.use((req, res) => {
@@ -28,6 +30,10 @@ app.use((err, req, res, next) => {
   // JSON stricat în corpul cererii
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "Corpul cererii nu este JSON valid" });
+  }
+  // Cheie străină invalidă, de exemplu categorie_id inexistent
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Categoria nu există" });
   }
   const status = err.status || 500;
   if (status === 500) console.error(err);

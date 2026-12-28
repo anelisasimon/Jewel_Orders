@@ -204,3 +204,23 @@
   cursor: pointer;
 }
 .addr { display: flex; flex-direction: column; gap: 8px; }
+
+/* Etapa 10: rândul cu bifa „Comandă livrată”, pe o singură linie */
+.form .check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.form .check input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--gold-accent);
+  cursor: pointer;
+}

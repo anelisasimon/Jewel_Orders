@@ -40,6 +40,7 @@ export default function JewelCard({ task, onToggle, onAdvance, onEdit, onDelete 
             </h3>
             <div className={styles.meta}>
               <span className={`badge badge-${task.prioritate}`}>{ETICHETE_MATERIAL[task.prioritate] || task.prioritate}</span>
+              {task.categorie_nume && <span className={styles.categorie}>{task.categorie_nume}</span>}
               {task.client && <span className={styles.metaItem}>Client: {task.client}</span>}
               {task.termen && (
                 <span className={info ? `${styles.metaItem} ${styles[info.clasa]}` : styles.metaItem}>

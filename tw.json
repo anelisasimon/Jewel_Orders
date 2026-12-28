@@ -2,5 +2,11 @@
   "resource": "comenzi",
   "title": "titlu",
   "done": "gata",
-  "sample": { "tip": "inel", "prioritate": "aur-galben", "client": "Test Client" }
+  "sample": {
+    "tip": "inel",
+    "prioritate": "aur-galben",
+    "client": "Test Client",
+    "categorie_id": 1
+  },
+  "categories": "categorii"
 }

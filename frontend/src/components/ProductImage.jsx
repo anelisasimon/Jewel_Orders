@@ -27,14 +27,15 @@ export default function ProductImage({ produsId, tip, metal, piatra, alt = "" })
   const gm = `m-${uid}`;
   const gp = `p-${uid}`;
 
+  // key: pietrele brățării sunt randate într-o listă
   const gem = (cx, cy, r) => (
-    <g>
+    <g key={`${cx}-${cy}`}>
       <circle cx={cx} cy={cy} r={r} fill={`url(#${gp})`} stroke={m[1]} strokeWidth="1.5" />
       <path d={`M${cx - r * 0.5} ${cy - r * 0.2} L${cx} ${cy - r * 0.7} L${cx + r * 0.5} ${cy - r * 0.2}`} stroke="#fff" strokeOpacity=".8" strokeWidth="1.2" fill="none" strokeLinecap="round" />
     </g>
   );
 
-  let corp = null;
+  let corp;
   if (t === "inel") {
     corp = (
       <>
@@ -44,7 +45,7 @@ export default function ProductImage({ produsId, tip, metal, piatra, alt = "" })
       </>
     );
   } else if (t === "bratara") {
-    const pietre = [26, 38, 50, 62, 74, 86, 98].map((x, i) => {
+    const pietre = [26, 38, 50, 62, 74, 86, 98].map((x) => {
       const y = 86 - Math.sin(((x - 22) / 80) * Math.PI) * 6;
       return gem(x, y, 5);
     });

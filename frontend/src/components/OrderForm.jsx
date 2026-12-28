@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { gasesteProdus } from "../catalog.js";
-import { METALE, TIPURI } from "../constants.js";
+import { CATEGORIE_PE_TIP, METALE, TIPURI } from "../constants.js";
 import { ETAPE, lei, pretPentru } from "../utils.js";
 import CatalogPicker from "./CatalogPicker.jsx";
 import styles from "./OrderForm.module.css";
 
-const GOL = { titlu: "", tip: "", prioritate: "", client: "", termen: "", etapa: 0, produsId: "", descriere: "", livrare: "ridicare", adresa: "" };
+const GOL = { titlu: "", tip: "", prioritate: "", client: "", termen: "", etapa: 0, produsId: "", descriere: "", livrare: "ridicare", adresa: "", categorie_id: null, gata: false };
 const DESCRIERE_MAX = 500;
 const ADRESA_MIN = 8;
 const ADRESA_MAX = 200;
@@ -23,24 +23,38 @@ function azi() {
 }
 
 // Formular controlat: state-ul React este sursa de adevăr pentru câmpuri.
-// Se folosește atât pentru comandă nouă, cât și (cu "initial") pentru editare.
-export default function OrderForm({ initial, cuEtapa, textButon, onSubmit, onCancel }) {
+// Se folosește pentru comandă nouă, în dialogul de editare din listă și pe pagina de detaliu.
+// "categorii" vine de la GET /categorii; "testIds" decide dacă formularul poartă atributele data-testid
+// (implicit doar cel de adăugare; nu pot exista două formulare cu aceleași atribute pe aceeași pagină).
+export default function OrderForm({ initial, categorii = [], cuEtapa, testIds = !initial, textButon, onSubmit, onCancel }) {
   const [v, setV] = useState(initial ? { ...GOL, ...initial } : GOL);
   const [eroare, setEroare] = useState(FARA_EROARE);
   const [trimite, setTrimite] = useState(false);
+  // Categoria propusă după tip se aplică doar până o alege utilizatorul; la editare nu se schimbă singură
+  const [categorieManuala, setCategorieManuala] = useState(Boolean(initial));
 
   const set = (camp) => (e) => setV({ ...v, [camp]: e.target.value });
-  // Dacă se schimbă tipul sau metalul, piesa nu mai este cea din catalog
+  // Dacă se schimbă metalul, piesa nu mai este cea din catalog
   const setPiesa = (camp) => (e) => setV({ ...v, [camp]: e.target.value, produsId: "" });
+
+  // Categoria care se potrivește tipului (după nume), sau null dacă nu există
+  const categoriePentru = (tip) => categorii.find((c) => c.nume === CATEGORIE_PE_TIP[tip])?.id ?? null;
+  const propuneCategoria = (tip) => (categorieManuala ? {} : { categorie_id: categoriePentru(tip) });
+
+  const setTip = (e) => setV({ ...v, tip: e.target.value, produsId: "", ...propuneCategoria(e.target.value) });
+  // "" (Fără categorie) devine null, restul se convertește în număr, deoarece baza de date așteaptă un număr
+  const setCategorie = (e) => {
+    setCategorieManuala(true);
+    setV({ ...v, categorie_id: e.target.value === "" ? null : Number(e.target.value) });
+  };
 
   // Alegerea unui produs din catalog completează piesa; "personalizată" (null) o golește
   function alegeProdus(p) {
-    if (p) setV({ ...v, produsId: p.id, titlu: p.nume, tip: p.tip, prioritate: p.metal, descriere: "" });
-    else if (v.produsId) setV({ ...v, produsId: "", titlu: "", tip: "", prioritate: "" });
+    if (p) setV({ ...v, produsId: p.id, titlu: p.nume, tip: p.tip, prioritate: p.metal, descriere: "", ...propuneCategoria(p.tip) });
+    else if (v.produsId) setV({ ...v, produsId: "", titlu: "", tip: "", prioritate: "", ...propuneCategoria("") });
   }
 
-  // Atributele data-testid sunt pe formularul de adăugare; cel din dialogul de editare nu le are
-  const tid = (nume) => (initial ? undefined : nume);
+  const tid = (nume) => (testIds ? nume : undefined);
 
   // Prețul apare automat imediat ce sunt alese piesa și metalul
   const produs = v.produsId ? gasesteProdus(v.produsId) : null;
@@ -76,17 +90,26 @@ export default function OrderForm({ initial, cuEtapa, textButon, onSubmit, onCan
     setEroare(FARA_EROARE);
     setTrimite(true);
     try {
+      // Se trimit doar câmpurile comenzii (nu și categorie_nume sau created_at primite de la server)
       await onSubmit({
-        ...v,
         titlu: v.titlu.trim(),
+        tip: v.tip,
+        prioritate: v.prioritate,
         client: v.client.trim(),
+        termen: v.termen,
         pret,
         etapa: Number(v.etapa),
+        gata: v.gata,
         produsId: v.produsId || null,
         descriere: v.produsId ? "" : v.descriere.trim(),
+        livrare: v.livrare,
         adresa: v.livrare === "livrare" ? v.adresa.trim() : "",
+        categorie_id: v.categorie_id,
       });
-      if (!initial) setV(GOL); // câmpurile se golesc doar dacă salvarea a reușit
+      if (!initial) {
+        setV(GOL); // câmpurile se golesc doar dacă salvarea a reușit
+        setCategorieManuala(false);
+      }
     } catch (err) {
       setEroare({ camp: "", mesaj: `Nu am putut salva comanda: ${err.message}` });
     } finally {
@@ -115,7 +138,7 @@ export default function OrderForm({ initial, cuEtapa, textButon, onSubmit, onCan
       </label>
       <label>
         Tip piesă
-        <select value={v.tip} onChange={setPiesa("tip")} required aria-invalid={eroare.camp === "tip"} data-testid={tid("form-tip")}>
+        <select value={v.tip} onChange={setTip} required aria-invalid={eroare.camp === "tip"} data-testid={tid("form-tip")}>
           <option value="" disabled>Alege tipul piesei</option>
           {TIPURI.map((t) => (
             <option key={t.value} value={t.value}>{t.label}</option>
@@ -128,6 +151,16 @@ export default function OrderForm({ initial, cuEtapa, textButon, onSubmit, onCan
           <option value="" disabled>Alege metalul</option>
           {METALE.map((m) => (
             <option key={m.value} value={m.value}>{m.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <label className={styles.full}>
+        Categorie
+        <select value={v.categorie_id ?? ""} onChange={setCategorie} data-testid={tid("form-categorie_id")}>
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>{c.nume}</option>
           ))}
         </select>
       </label>
@@ -208,6 +241,12 @@ export default function OrderForm({ initial, cuEtapa, textButon, onSubmit, onCan
               <option key={nume} value={i}>{nume}</option>
             ))}
           </select>
+        </label>
+      )}
+      {cuEtapa && (
+        <label className={`${styles.full} ${styles.check}`}>
+          <input type="checkbox" checked={v.gata} onChange={(e) => setV({ ...v, gata: e.target.checked })} data-testid={tid("form-gata")} />
+          Comandă livrată
         </label>
       )}
 

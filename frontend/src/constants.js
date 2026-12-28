@@ -20,3 +20,11 @@ export const ETICHETE_LIVRARE = {
   ridicare: "Ridicare din magazin",
   livrare: "Livrare la adresă",
 };
+
+// Categoria propusă automat când se alege tipul piesei (utilizatorul o poate schimba)
+export const CATEGORIE_PE_TIP = {
+  inel: "Inele & Verighete",
+  colier: "Coliere & Pandantive",
+  bratara: "Brățări",
+  cercei: "Cercei",
+};

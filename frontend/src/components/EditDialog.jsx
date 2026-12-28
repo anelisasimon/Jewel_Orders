@@ -3,7 +3,7 @@ import OrderForm from "./OrderForm.jsx";
 import styles from "./EditDialog.module.css";
 
 // Dialogul de editare: <dialog> nativ, deschis cu showModal()
-export default function EditDialog({ comanda, onSave, onClose }) {
+export default function EditDialog({ comanda, categorii, onSave, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
@@ -13,7 +13,16 @@ export default function EditDialog({ comanda, onSave, onClose }) {
     <dialog ref={ref} className={styles.dialog} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
       <div className="panel">
         <h2>Editează comanda</h2>
-        <OrderForm initial={comanda} cuEtapa textButon="Salvează modificările" onSubmit={onSave} onCancel={() => ref.current.close()} />
+        {/* testIds={false}: pe pagina listei, atributele data-testid sunt ale formularului de adăugare */}
+        <OrderForm
+          initial={comanda}
+          categorii={categorii}
+          cuEtapa
+          testIds={false}
+          textButon="Salvează modificările"
+          onSubmit={(date) => onSave(comanda.id, date)}
+          onCancel={() => ref.current.close()}
+        />
       </div>
     </dialog>
   );

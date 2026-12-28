@@ -1,0 +1,13 @@
+# Dependențe și fișiere generate
+node_modules
+dist
+
+# Parole și secrete: nu se pun niciodată pe GitHub (în repo stau doar fișierele .env.example)
+.env
+*.local
+
+# Sistem de operare și editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

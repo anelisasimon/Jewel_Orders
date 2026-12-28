@@ -108,6 +108,15 @@
   gap: 8px 14px;
 }
 .metaItem { font-size: 0.82rem; color: var(--text-muted); }
+/* Etapa 10: eticheta categoriei, lângă badge-ul de metal */
+.categorie {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 2px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-muted);
+}
 .metaItem.late { color: var(--late); font-weight: 500; }
 .metaItem.soon { color: var(--soon); font-weight: 500; }
 .metaItem.price {

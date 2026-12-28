@@ -1,73 +1,143 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaComanda } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let comenzi = [
-  { id: 1, titlu: "Inel Solitar cu Diamant", tip: "inel", prioritate: "aur-galben", etapa: 2, gata: false, client: "Maria Popescu", termen: "2026-12-12", pret: 4500, produsId: "inel-solitar", descriere: "", livrare: "ridicare", adresa: "" },
-  { id: 2, titlu: "Brățară Tennis", tip: "bratara", prioritate: "aur-alb", etapa: 4, gata: true, client: "Andrei Ionescu", termen: "2026-11-02", pret: 3200, produsId: "bratara-tennis", descriere: "", livrare: "livrare", adresa: "Str. Florilor nr. 8, București" },
-  { id: 3, titlu: "Colier cu Pandantiv Inimă", tip: "colier", prioritate: "argint", etapa: 0, gata: false, client: "Elena Dumitru", termen: "2026-12-20", pret: 680, produsId: "colier-inima", descriere: "", livrare: "ridicare", adresa: "" },
-  { id: 4, titlu: "Cercei cu Smarald", tip: "cercei", prioritate: "aur-galben", etapa: 3, gata: false, client: "Ioana Marinescu", termen: "2026-11-26", pret: 2900, produsId: "cercei-smarald", descriere: "", livrare: "ridicare", adresa: "" },
-  { id: 5, titlu: "Verighete personalizate", tip: "inel", prioritate: "platina", etapa: 1, gata: false, client: "Radu și Ana Stan", termen: "2026-11-10", pret: 5600, produsId: null, descriere: "Pereche de verighete, gravură interioară cu data nunții.", livrare: "livrare", adresa: "Bd. Unirii nr. 21, București" },
-  { id: 6, titlu: "Colier cu Perlă", tip: "colier", prioritate: "aur-galben", etapa: 4, gata: true, client: "Carmen Vasile", termen: "2026-10-30", pret: 1850, produsId: "colier-perla", descriere: "", livrare: "ridicare", adresa: "" },
-];
-let nextId = 7;
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-// Validează :id și găsește elementul, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+// JOIN cu categorii, ca răspunsul să conțină și numele categoriei
+const SELECT_COMANDA = `
+  SELECT c.id, c.titlu, c.tip, c.prioritate, c.client, c.etapa, c.gata, c.termen, c.pret,
+         c.produs_id, c.descriere, c.livrare, c.adresa, c.categorie_id,
+         k.nume AS categorie_nume, c.created_at
+  FROM comenzi c
+  LEFT JOIN categorii k ON k.id = c.categorie_id
+`;
+
+// Cheile primite de la client (validate) și coloanele lor din tabel.
+// Numele coloanelor din UPDATE vin de aici, nu din ce trimite clientul.
+const COLOANE = {
+  titlu: "titlu",
+  tip: "tip",
+  prioritate: "prioritate",
+  client: "client",
+  etapa: "etapa",
+  gata: "gata",
+  termen: "termen",
+  pret: "pret",
+  produsId: "produs_id",
+  descriere: "descriere",
+  livrare: "livrare",
+  adresa: "adresa",
+  categorie_id: "categorie_id",
+};
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1 și DATE gol ca NULL; frontendul așteaptă true/false și ""
+function mapComanda(row) {
+  const { produs_id, termen, ...rest } = row;
+  return { ...rest, gata: Boolean(row.gata), termen: termen ?? "", produsId: produs_id };
+}
+
+// "" (fără termen) se salvează ca NULL
+const pentruDB = (cheie, valoare) => (cheie === "termen" && valoare === "" ? null : valoare);
+
+async function getComanda(id, userId) {
+  const [rows] = await pool.query(`${SELECT_COMANDA} WHERE c.id = ? AND c.user_id = ?`, [id, userId]);
+  return rows.length ? mapComanda(rows[0]) : null;
+}
+
+// Validează :id și încarcă comanda, sau răspunde cu 400 / 404
+async function loadComanda(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = comenzi.findIndex((c) => c.id === id);
-  if (index === -1) {
+  const comanda = await getComanda(id, DEMO_USER_ID);
+  if (!comanda) {
     res.status(404).json({ error: "Comanda nu există" });
+    return null;
   }
-  return index;
+  return comanda;
 }
 
-// GET /comenzi
-router.get("/", (req, res) => {
-  res.json(comenzi);
+// GET /comenzi (întâi cele active, apoi cele livrate; cele mai noi primele)
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_COMANDA} WHERE c.user_id = ? ORDER BY c.gata ASC, c.created_at DESC, c.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapComanda));
 });
 
 // GET /comenzi/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(comenzi[index]);
+router.get("/:id", async (req, res) => {
+  const comanda = await loadComanda(req, res);
+  if (comanda) res.json(comanda);
 });
 
 // POST /comenzi
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaComanda(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const comanda = { id: nextId++, ...date };
-  comenzi.push(comanda);
-  res.status(201).json(comanda);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO comenzi
+       (user_id, categorie_id, titlu, tip, prioritate, client, etapa, gata, termen, pret, produs_id, descriere, livrare, adresa)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      date.categorie_id,
+      date.titlu,
+      date.tip,
+      date.prioritate,
+      date.client,
+      date.etapa,
+      date.gata,
+      pentruDB("termen", date.termen),
+      date.pret,
+      date.produsId,
+      date.descriere,
+      date.livrare,
+      date.adresa,
+    ]
+  );
+  res.status(201).json(await getComanda(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /comenzi/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  const { erori, date } = valideazaComanda(req.body ?? {}, { partial: true, existent: comenzi[index] });
+router.patch("/:id", async (req, res) => {
+  const comanda = await loadComanda(req, res);
+  if (!comanda) return;
+
+  const { erori, date } = valideazaComanda(req.body ?? {}, { partial: true, existent: comanda });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  comenzi[index] = { ...comenzi[index], ...date };
-  res.json(comenzi[index]);
+
+  const chei = Object.keys(date).filter((k) => k in COLOANE); // doar câmpurile acceptate de valideazaComanda
+  if (chei.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = chei.map((k) => `${COLOANE[k]} = ?`).join(", ");
+  await pool.query(`UPDATE comenzi SET ${set} WHERE id = ? AND user_id = ?`, [
+    ...chei.map((k) => pentruDB(k, date[k])),
+    comanda.id,
+    DEMO_USER_ID,
+  ]);
+  res.json(await getComanda(comanda.id, DEMO_USER_ID));
 });
 
 // DELETE /comenzi/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  comenzi.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const comanda = await loadComanda(req, res);
+  if (!comanda) return;
+  await pool.query("DELETE FROM comenzi WHERE id = ? AND user_id = ?", [comanda.id, DEMO_USER_ID]);
   res.status(204).end();
 });
 

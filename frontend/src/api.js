@@ -1,5 +1,5 @@
 // Toate cererile HTTP stau aici; componentele nu apelează fetch direct.
-// Resursa temei proprii: "comenzi" (cheia din db.json)
+// Resursa temei proprii: "comenzi"
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 // Funcție comună: trimite JSON și aruncă eroare dacă răspunsul nu este 2xx
@@ -38,4 +38,9 @@ export function deleteComanda(id) {
 
 export function fetchComanda(id) {
   return request(`/comenzi/${id}`);
+}
+
+// Lista comună de categorii (Etapa 10), folosită de select-ul din formular
+export function fetchCategorii() {
+  return request("/categorii");
 }

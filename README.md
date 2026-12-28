@@ -7,7 +7,7 @@ A complete order management web system for a custom jewelry boutique, tracking b
 | item | text | required, max 100 chars (ex: piece name and design details) |
 | delivered | boolean | toggled from the list, default false (Livrată / În atelier) |
 | material | fixed values | Aur Galben 18K, Aur Alb 14K, Argint 925, Platina |
-| category | relation | Inele & Verighete, Coliere & Pandantive, Bratari, Cercei |
+| category | relation | Inele & Verighete, Coliere & Pandantive, Brățări, Cercei |
 | user | relation | the jeweler / store manager (from week 11) |
 
 Sample data used across all stages:
@@ -16,17 +16,26 @@ Sample data used across all stages:
 3. Colier cu Pandantiv Inima Gravat, active, Argint 925
 
 ## How to run
+Docker Desktop must be installed and running.
+
 ```bash
+# once, in the repository root: database settings (then change the passwords)
+cp .env.example .env
+docker compose up -d          # MariaDB on port 3306; wait for "healthy" in: docker compose ps
+
 # terminal 1, http://localhost:3001
-cd frontend
-npm run api
+cd backend
+cp .env.example .env          # once; DB_* values must match the root .env
+npm install
+npm run dev
 
 # terminal 2, http://localhost:5173
 cd frontend
+npm install
 npm run dev
 ```
-Then open the address printed in the terminal (http://localhost:5173).
-
+Then open http://localhost:5173.
+Reset the data to the sample data: `docker compose down -v`, then `docker compose up -d`.
 
 ## AI usage
 | Tool | Used for |
@@ -70,9 +79,14 @@ json-server is gone. The API is an Express server in `backend/`, with REST
 routes, server side validation and CORS. Data is still kept in memory and
 resets on restart.
 
-## How to run
-    cd backend && npm install && npm run dev    # terminal 1, port 3001
-    cd frontend && npm install && npm run dev   # terminal 2, port 5173
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables (`users`, `categorii`, `comenzi`),
+with foreign keys, parameterized queries and a `LEFT JOIN` that brings the category
+name with every order. Editing (and deleting) is done on the detail page, which
+reuses the order form.
+
+    cp .env.example .env
+    docker compose up -d
 
 ## Status
 - [x] Stage 1: static mockup
@@ -84,7 +98,8 @@ resets on restart.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Verification checklist
 
@@ -160,36 +175,50 @@ resets on restart.
 
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S7-R1 | controlled form: value + onChange on every field | [OrderForm.jsx#L67-L143](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/OrderForm.jsx#L67-L143) | read |
-| S7-R2 | empty title shows an error, nothing is sent | [OrderForm.jsx#L34-L46](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/OrderForm.jsx#L34-L46) (valideaza) | submit empty, watch Network |
-| S7-R3 | added item shows in the list and survives refresh | [App.jsx#L66-L71](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/App.jsx#L66-L71) (handleAdd), [api.js#L22-L24](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/api.js#L22-L24) | add, refresh |
-| S7-R4 | toggle and delete survive refresh | [App.jsx#L82-L93](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/App.jsx#L82-L93), [App.jsx#L108-L129](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/App.jsx#L108-L129) | toggle/delete, refresh |
-| S7-R5 | button disabled while sending, form cleared only on success | [OrderForm.jsx#L48-L64](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/OrderForm.jsx#L48-L64), [OrderForm.jsx#L147](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/OrderForm.jsx#L147) | --delay 3000; stop API and submit |
-| S7-R6 | tw.json and the data-testid attributes from table 7.3 | [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/tw.json), [JewelCard.jsx#L17-L55](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/JewelCard.jsx#L17-L55), [JewelList.jsx#L7](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/JewelList.jsx#L7) | querySelectorAll in the console |
-| S7-R7 | README Stage 7 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-07.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-07.md) | read |
+| S7-R1 | controlled form: value + onChange on every field | [OrderForm.jsx#L67-L143](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/OrderForm.jsx#L67-L143) | read |
+| S7-R2 | empty title shows an error, nothing is sent | [OrderForm.jsx#L34-L46](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/OrderForm.jsx#L34-L46) (valideaza) | submit empty, watch Network |
+| S7-R3 | added item shows in the list and survives refresh | [App.jsx#L66-L71](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/App.jsx#L66-L71) (handleAdd), [api.js#L22-L24](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/api.js#L22-L24) | add, refresh |
+| S7-R4 | toggle and delete survive refresh | [App.jsx#L82-L93](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/App.jsx#L82-L93), [App.jsx#L108-L129](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/App.jsx#L108-L129) | toggle/delete, refresh |
+| S7-R5 | button disabled while sending, form cleared only on success | [OrderForm.jsx#L48-L64](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/OrderForm.jsx#L48-L64), [OrderForm.jsx#L147](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/OrderForm.jsx#L147) | --delay 3000; stop API and submit |
+| S7-R6 | tw.json and the data-testid attributes from table 7.3 | [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/tw.json), [JewelCard.jsx#L17-L55](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/JewelCard.jsx#L17-L55), [JewelList.jsx#L7](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/frontend/src/components/JewelList.jsx#L7) | querySelectorAll in the console |
+| S7-R7 | README Stage 7 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/README.md), [ai-log/etapa-07.md](https://github.com/anelisasimon/Jewel_Orders/blob/474e90d95f3bb2181f10393953ee434bba60f65a/ai-log/etapa-07.md) | read |
 | S7-R8 | commit "Stage 7" pushed | link to the commit | commit history |
 
 ## Verification table, Stage 8
 
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S8-R1 | header navigation changes page without reload | [App.jsx#L12-L19](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/App.jsx#L12-L19), [Layout.jsx#L46-L57](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/Layout.jsx#L46-L57) | click links, watch Network |
-| S8-R2 | click on an item opens its detail page | [JewelCard.jsx#L37](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/JewelCard.jsx#L37), [ComandaDetaliuPage.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx) | click a title |
-| S8-R3 | refresh on the detail URL works; missing id shows an error | [ComandaDetaliuPage.jsx#L19-L58](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L19-L58), [api.js#L37-L39](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/api.js#L37-L39) | refresh /comenzi/1, open /comenzi/999 |
-| S8-R4 | unknown URL shows the app 404 page | [App.jsx#L17](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/App.jsx#L17) (path="*"), [NotFoundPage.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/NotFoundPage.jsx) | open /ceva |
-| S8-R5 | each component has its .module.css; index.css only shared styles | [src/components](https://github.com/anelisasimon/Jewel_Orders/tree/COMMIT/frontend/src/components), [src/pages](https://github.com/anelisasimon/Jewel_Orders/tree/COMMIT/frontend/src/pages), [index.css](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/index.css) | read |
-| S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /<resource>/:id | [Layout.jsx#L46](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/Layout.jsx#L46), [JewelCard.jsx#L37](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/components/JewelCard.jsx#L37), [ComandaDetaliuPage.jsx#L64-L74](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L64-L74), [NotFoundPage.jsx#L6](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/NotFoundPage.jsx#L6), [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/tw.json) | querySelector in the console |
-| S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-08.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-08.md) | read |
+| S8-R1 | header navigation changes page without reload | [App.jsx#L12-L19](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/App.jsx#L12-L19), [Layout.jsx#L46-L57](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components/Layout.jsx#L46-L57) | click links, watch Network |
+| S8-R2 | click on an item opens its detail page | [JewelCard.jsx#L37](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components/JewelCard.jsx#L37), [ComandaDetaliuPage.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/ComandaDetaliuPage.jsx) | click a title |
+| S8-R3 | refresh on the detail URL works; missing id shows an error | [ComandaDetaliuPage.jsx#L19-L58](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/ComandaDetaliuPage.jsx#L19-L58), [api.js#L37-L39](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/api.js#L37-L39) | refresh /comenzi/1, open /comenzi/999 |
+| S8-R4 | unknown URL shows the app 404 page | [App.jsx#L17](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/App.jsx#L17) (path="*"), [NotFoundPage.jsx](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/NotFoundPage.jsx) | open /ceva |
+| S8-R5 | each component has its .module.css; index.css only shared styles | [src/components](https://github.com/anelisasimon/Jewel_Orders/tree/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components), [src/pages](https://github.com/anelisasimon/Jewel_Orders/tree/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages), [index.css](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/index.css) | read |
+| S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /<resource>/:id | [Layout.jsx#L46](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components/Layout.jsx#L46), [JewelCard.jsx#L37](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/components/JewelCard.jsx#L37), [ComandaDetaliuPage.jsx#L64-L74](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/ComandaDetaliuPage.jsx#L64-L74), [NotFoundPage.jsx#L6](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/frontend/src/pages/NotFoundPage.jsx#L6), [tw.json](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/tw.json) | querySelector in the console |
+| S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/README.md), [ai-log/etapa-08.md](https://github.com/anelisasimon/Jewel_Orders/blob/bf800c190317ed181bf6ef6e45cb2d7de049cb14/ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | link to the commit | commit history |
 
 ## Verification table, Stage 9
 
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/package.json), [server.js](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/server.js) | run it, open /health |
-| S9-R2 | all five routes answer with the right codes | [routes/comenzi.js#L32-L72](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L32-L72) | npm run smoke |
-| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L38-L183](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/validation.js#L38-L183) | POST with empty title |
-| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/package.json), [api.js#L11-L15](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/api.js#L11-L15) | stop everything but backend |
-| S9-R5 | no CORS errors in the browser console | [app.js#L8-L9](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/app.js#L8-L9) (cors) | open console |
-| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-09.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-09.md) | read |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/backend/package.json), [server.js](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/backend/src/server.js) | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [routes/comenzi.js#L32-L72](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/backend/src/routes/comenzi.js#L32-L72) | npm run smoke |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L38-L183](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/backend/src/validation.js#L38-L183) | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/frontend/package.json), [api.js#L11-L15](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/frontend/src/api.js#L11-L15) | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js#L8-L9](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/backend/src/app.js#L8-L9) (cors) | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/README.md), [ai-log/etapa-09.md](https://github.com/anelisasimon/Jewel_Orders/blob/6c0a7a1dada8da057fe42f47806ef3f1b3e03434/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | link to the commit | commit history |
+
+## Verification table, Stage 10
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L18-L58](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/database/schema.sql#L18-L58) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/docker-compose.yml#L17-L21) (volume) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [routes/comenzi.js#L10-L18](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L10-L18) (SELECT_COMANDA), [routes/comenzi.js#L66-L74](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L66-L74) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ComandaDetaliuPage.jsx#L48-L64](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L48-L64), [ComandaDetaliuPage.jsx#L174-L181](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/frontend/src/pages/ComandaDetaliuPage.jsx#L174-L181) | try each |
+| S10-R5 | no SQL built from client values | [routes/comenzi.js#L46-L141](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/src/routes/comenzi.js#L46-L141) (all values use ?) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user not root | [.gitignore#L5-L6](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/.gitignore#L5-L6), [backend/.env.example](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/backend/.env.example) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/README.md), [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/COMMIT/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | link to the commit | commit history |

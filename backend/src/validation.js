@@ -166,6 +166,18 @@ export function valideazaComanda(body, { partial = false, existent = {} } = {}) 
     date.adresa = "";
   }
 
+  // categorie_id: null sau lipsă înseamnă fără categorie
+  if (!lipseste(body.categorie_id)) {
+    const c = body.categorie_id;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("categorie_id trebuie să fie un id valid sau null");
+    } else {
+      date.categorie_id = c;
+    }
+  } else if (!partial) {
+    date.categorie_id = null;
+  }
+
   // Verificare între câmpuri: la livrare adresa este obligatorie
   const atins = !partial || "livrare" in date || "adresa" in date;
   if (atins && erori.length === 0) {
