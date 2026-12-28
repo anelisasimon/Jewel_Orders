@@ -289,31 +289,3 @@ login, register, 404.
 | S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Ieșire |
 | S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/README.md), [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/2d542e547880ab2629fbe91ddb27901db2e193d5/ai-log/etapa-11.md) | read |
 | S11-R9 | commit "Stage 11" pushed | https://github.com/anelisasimon/Jewel_Orders/commit/2d542e547880ab2629fbe91ddb27901db2e193d5 | commit history |
-
-### Stage 10 verification checklist
-| ID | Requirement | Where (permalink) | How to check |
-| :--- | :--- | :--- | :--- |
-| S10-R1 | three tables with primary and foreign keys (`users`, `categorii`, `comenzi`) | [schema.sql#L20-L76](https://github.com/anelisasimon/Jewel_Orders/blob/main/database/schema.sql#L20-L76) | read |
-| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/anelisasimon/Jewel_Orders/blob/main/docker-compose.yml#L17-L21), [volumes#L29-L30](https://github.com/anelisasimon/Jewel_Orders/blob/main/docker-compose.yml#L29-L30) | add an order, restart, refresh |
-| S10-R3 | list shows the category name via JOIN | [comenzi.js (SELECT_COMANDA)#L15-L24](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L15-L24) | open the list |
-| S10-R4 | add, edit, toggle, delete from the UI | [ComandaDetaliuPage.jsx (edit)#L58-L63](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/pages/ComandaDetaliuPage.jsx#L58-L63), [(delete)#L112-L121](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/pages/ComandaDetaliuPage.jsx#L112-L121) | try each |
-| S10-R5 | no SQL built from client values; every value is a `?` parameter | [comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js) (the only `${}` in SQL are fixed constants and column names validated server side) | search for `${` in queries |
-| S10-R6 | `.env` not on GitHub, app user is not root | [.gitignore#L6-L6](https://github.com/anelisasimon/Jewel_Orders/blob/main/.gitignore#L6-L6), [.env.example#L6-L8](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/.env.example#L6-L8) | repo file list |
-| S10-R7 | `compose up` starts the DB, `down -v` resets it | [docker-compose.yml#L1-L4](https://github.com/anelisasimon/Jewel_Orders/blob/main/docker-compose.yml#L1-L4) | run both |
-| S10-R8 | README Stage 10 section + AI log | README.md, [ai-log/etapa-10.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-10.md) | read |
-| S10-R9 | commit "Stage 10" pushed | [Commit Stage 10](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
-
-### Stage 11 verification checklist
-| ID | Requirement | Where (permalink) | How to check |
-| :--- | :--- | :--- | :--- |
-| S11-R1 | register creates an account; password stored only as a bcrypt hash | [auth.js#L27-L53](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/auth.js#L27-L53) | `SELECT parola_hash FROM users` |
-| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [auth.js#L56-L73](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/auth.js#L56-L73) | wrong password, unknown e-mail |
-| S11-R3 | protected route returns 401 without token | [app.js#L23-L29](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/app.js#L23-L29), [auth.js#L4-L20](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/middleware/auth.js#L4-L20) | curl without header |
-| S11-R4 | two users see different lists | [comenzi.js (req.user.id)#L97-L104](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L97-L104) | log in as Ana, then Bogdan |
-| S11-R5 | another user's item gives 404 on read, update and delete | [comenzi.js (getComanda)#L69-L75](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L69-L75), [(loadComanda)#L82-L94](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js#L82-L94) | curl with Ana's token on Bogdan's id |
-| S11-R6 | `user_id` comes only from `req.user.id` | [comenzi.js](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/routes/comenzi.js), [middleware/auth.js#L14-L15](https://github.com/anelisasimon/Jewel_Orders/blob/main/backend/src/middleware/auth.js#L14-L15) | search for `req.body.user_id` |
-| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/auth/AuthContext.jsx#L11-L25), [api.js#L7-L14](https://github.com/anelisasimon/Jewel_Orders/blob/main/frontend/src/api.js#L7-L14) | refresh, then Ieșire |
-| S11-R8 | README Stage 11 section + AI log | README.md, [ai-log/etapa-11.md](https://github.com/anelisasimon/Jewel_Orders/blob/main/ai-log/etapa-11.md) | read |
-| S11-R9 | commit "Stage 11" pushed | [Commit Stage 11](https://github.com/anelisasimon/Jewel_Orders/commits/main) | commit history |
-
-Notes for the reviewer: the administrator role (`admin@jewelorders.local`) is the only account that sees every order; two clients created through `POST /auth/register` always get the `client` role and see only their own orders (S11-R4, S11-R5). The token is kept in `sessionStorage`, so a refresh keeps the session and closing the browser ends it. This is a known trade-off: any script that runs in the page can read it, which is why real applications prefer `httpOnly` cookies.
